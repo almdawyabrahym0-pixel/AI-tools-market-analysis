@@ -1,54 +1,30 @@
-🚀 AI Tools Market Analysis 2026
-📝 Overview
-This repository provides a comprehensive data analysis of the top 100 AI tools in 2026. By examining key metrics such as market penetration, pricing models, user ratings, and technical capabilities, this project offers data-driven insights into the rapidly evolving AI landscape.
+# AI Tools Market Analysis
 
-📊 Key Insights & Objectives
-The goal of this analysis is to answer critical market questions, including:
+A market study of the top 100 AI tools in 2026: pricing, ratings, traffic and technical capability, turned into a dashboard.
 
-Market Saturation: Which categories have the highest number of competitors?
+## What the analysis answers
 
-Pricing Strategy: Is there a correlation between API availability and tool pricing?
+- Which categories are the most crowded, and where the competition is thinnest.
+- Whether API availability shows up in pricing.
+- Which tools hold a high user rating and high traffic at the same time.
+- What revenue potential looks like from user base and starting price.
 
-Performance: Which tools maintain the highest user ratings combined with high traffic?
+## How it was built
 
-Potential Revenue: Estimating potential earnings based on user base and starting prices.
+- **Python (Pandas)**: cleaning and shaping the dataset.
+- **SQL Server (T-SQL)**: category benchmarking, filtering and revenue modelling queries.
+- **Excel / Power BI**: the dashboard.
 
-🛠 Tech Stack
-Data Analysis: Python (Pandas)
+## Repository contents
 
-Database & Querying: SQL Server (T-SQL)
+| Path | What it is |
+| --- | --- |
+| `Data/top100_ai_tools_2026.csv` | The dataset: rank, category, pricing model, starting price, traffic, rating, API availability, release year |
+| `Data/top100_ai_tools_2026.xlsx` | The same dataset as a workbook |
+| `SQL/AI_tools_exploration.sql` | Exploratory queries: top tools by traffic, tools per category, oldest and newest tool in each category |
+| `SQL/AI_tools_category_analysis.sql` | Category and API statistics with the joins used for revenue modelling |
+| `Dashboard/AI_tools_dashboard.xlsx` | The dashboard workbook: Power Query steps, the model and the dashboard sheet |
 
-Visualization & Reporting: Excel / Power BI
+## Author
 
-Version Control: Git & GitHub
-
-📂 Data Structure
-The analysis is based on the top100_ai_tools_2026.csv dataset, which includes:
-
-Market Metrics: Monthly_Traffic_Est, Active_Users_Est.
-
-Tool Info: Tool_Name, Primary_Category, Pricing_Model, Release_Year.
-
-Technical Metrics: API_Available, Agentic_Capability_Score, User_Rating.
-
-🔍 SQL Analysis Highlights
-This project includes advanced T-SQL queries to extract actionable intelligence, such as:
-
-Category Benchmarking: Calculating min/max release years and average pricing per category.
-
-High-Performance Filtering: Identifying "Value" tools (High rating, low price).
-
-Revenue Modeling: Projecting potential revenue through cross-table joins and aggregation.
-
-📈 Visualizations
-(توصية: يفضل أن تقوم هنا برفع صورة للداشبرد الذي قمت بتصميمه في ملف Excel أو Power BI، ثم قم بإضافة الرابط الخاص بالصورة هنا)
-
-🤝 Contributing
-Contributions are welcome! If you have suggestions for new data points or better visualization techniques, feel free to open an issue or submit a pull request.
-
-📧 Contact
-Author: Ibrahim Hassan Ibrahim Al-Maadawi
-
-Role: Data Analyst
-
-Built with passion for Data & AI.
+Ibrahim Al-Maadawi, data analyst.
