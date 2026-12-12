@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI tools market - interactive dashboard</title>
+<meta name="description" content="500 AI tools: category counts, traffic distribution, pricing model mix and starting prices.">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+:root{
+  --bg:#0a0d14; --card:#121828; --line:#1f2839; --line-2:#2a3448;
+  --ink:#e9edf5; --muted:#98a2b6; --accent:#e11d48;
+  --radius:14px; --maxw:1180px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:28px 24px 56px}
+header.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:20px}
+header.top .hl{min-width:0}
+h1{font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.01em;margin:0 0 4px;color:var(--ink)}
+.sub{margin:0;font-size:14px;color:var(--muted)}
+.srclink{font-size:13px;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line-2);padding-bottom:1px;white-space:nowrap}
+.srclink:hover{color:var(--ink);border-color:var(--muted)}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end}
+.fgroup{display:flex;flex-direction:column;gap:7px;min-width:0}
+.flabel{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:12.5px;line-height:1;padding:8px 13px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
+.chip:hover{border-color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:550}
+.chip:focus-visible,.dual input:focus-visible,.sel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sel{font:inherit;font-size:12.5px;padding:8px 32px 8px 12px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink);appearance:none;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2398a2b6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;cursor:pointer;max-width:220px}
+.sel:focus{outline:2px solid var(--accent);outline-offset:2px}
+.dual{position:relative;height:32px;display:flex;align-items:center;min-width:210px;flex:1}
+.dual .track{position:absolute;left:0;right:0;height:3px;background:var(--line-2);border-radius:3px}
+.dual .fill{position:absolute;height:3px;background:var(--accent);border-radius:3px}
+.dual input[type=range]{position:absolute;left:0;width:100%;height:32px;margin:0;background:transparent;pointer-events:none;-webkit-appearance:none;appearance:none}
+.dual input[type=range]::-webkit-slider-runnable-track{height:3px;background:transparent}
+.dual input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:15px;height:15px;margin-top:-6px;border-radius:50%;background:var(--ink);border:none;box-shadow:0 0 0 1px rgba(10,13,20,.9);cursor:grab}
+.dual input[type=range]::-moz-range-track{height:3px;background:transparent}
+.dual input[type=range]::-moz-range-thumb{pointer-events:auto;width:13px;height:13px;border-radius:50%;background:var(--ink);border:none;cursor:grab}
+.rangetxt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:1px}
+.reset{font:inherit;font-size:12px;background:none;border:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 0;margin-left:auto}
+.reset:hover{color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;min-width:0}
+.kpi .kl{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .kv{font-size:26px;font-weight:600;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .ks{font-size:11.5px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.charts{display:grid;grid-template-columns:1fr;gap:14px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 8px;min-width:0}
+.chart h3{margin:0;font-size:15px;font-weight:600;letter-spacing:-.005em;color:var(--ink)}
+.chart .cap{margin:3px 0 10px;font-size:12px;color:var(--muted);line-height:1.45}
+.plot{width:100%;height:250px}
+.empty{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:13px;text-align:center;padding:0 10px}
+.note{margin-top:18px;background:var(--card);border:1px solid var(--line);border-left:2px solid var(--accent);border-radius:10px;padding:15px 18px}
+.note h2{margin:0 0 7px;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--ink)}
+.note p{margin:0 0 9px;font-size:13px;color:var(--muted);max-width:88ch}
+.note p:last-child{margin-bottom:0}
+.note strong{color:var(--ink);font-weight:600}
+footer{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}
+footer a{color:var(--muted)}
+.quadwrap{display:grid;grid-template-columns:1fr;gap:14px;grid-column:1/-1}
+@media(min-width:560px){ .kpis{grid-template-columns:repeat(4,minmax(0,1fr))} .quadwrap{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(min-width:820px){
+  .wrap{padding:34px 24px 64px}
+  .charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .span2{grid-column:1/-1}
+  .plot{height:280px}
+  .quadwrap{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .quadwrap .plot{height:190px}
+}
+@media(max-width:819px){ .plot{height:240px} }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="hl">
+    <h1>AI tools market</h1>
+    <p class="sub">500 tools: category, pricing model, starting price and estimated monthly traffic.</p>
+  </div>
+  <a class="srclink" href="https://github.com/almdawyabrahym0-pixel/AI-tools-market-analysis" target="_blank" rel="noopener">Source data &#8599;</a>
+</header>
+
+<div class="panel filters" id="filters" role="group" aria-label="Filters"></div>
+
+<section class="kpis" aria-label="Key figures">
+  <div class="kpi" data-kpi="n">
+    <p class="kl">Tools</p>
+    <div class="kv">—</div>
+    <div class="ks">of 500 in the file</div>
+  </div>
+  <div class="kpi" data-kpi="tr">
+    <p class="kl">Monthly visits</p>
+    <div class="kv">—</div>
+    <div class="ks">estimated total</div>
+  </div>
+  <div class="kpi" data-kpi="pr">
+    <p class="kl">Median price</p>
+    <div class="kv">—</div>
+    <div class="ks">starting, per month</div>
+  </div>
+  <div class="kpi" data-kpi="api">
+    <p class="kl">With an API</p>
+    <div class="kv">—</div>
+    <div class="ks">of tools shown</div>
+  </div>
+</section>
+
+<section class="charts" aria-label="Charts">
+  <div class="chart ">
+    <h3>Tools per category</h3>
+    <p class="cap">Count of tools by primary category. Developer Tools leads at 58 of 500; Marketing is next at 35.</p>
+    <div class="plot" id="c_cats" style="height:520px"></div>
+  </div>
+  <div class="chart ">
+    <h3>Visits per category</h3>
+    <p class="cap">Total estimated monthly visits, log scale. Five Conversational AI tools pull 2.8bn of 5.95bn: the biggest category by count is not the biggest by traffic.</p>
+    <div class="plot" id="c_traffic" style="height:520px"></div>
+  </div>
+  <div class="chart ">
+    <h3>Pricing model mix</h3>
+    <p class="cap">Paid 252, Freemium 207, Free 24, Pay-per-use 16, API/Paid 1.</p>
+    <div class="plot" id="c_price"></div>
+  </div>
+  <div class="chart ">
+    <h3>Starting price, with and without an API</h3>
+    <p class="cap">Mean starting price is $65 with an API and $48 without; medians are $24 and $19. The means are pulled up by a few $500-1,000 tools and down by 71 free ones.</p>
+    <div class="plot" id="c_api"></div>
+  </div>
+  <div class="chart span2">
+    <h3>Where the traffic actually goes</h3>
+    <p class="cap">Top 10 tools by estimated monthly visits. ChatGPT alone is 30% of all traffic in the file.</p>
+    <div class="plot" id="c_top"></div>
+  </div>
+</section>
+
+<section class="note">
+  <h2>What this data shows, and what it does not</h2>
+  <p><strong>Both claims from the project card check out.</strong> Developer Tools is the largest category at
+  58 of 500 tools, ahead of Marketing at 35. Paid tools outnumber Freemium
+  252 to 207; the remaining 41 are Free, Pay-per-use
+  or API/Paid. The category claim also survives the obvious objection: even if Developer Tools (58)
+  and Coding Assistant (27) were merged, the combined 85
+  would still lead.</p>
+  <p>Two cautions on the numbers. Monthly traffic is an estimate column, not measured analytics: it runs from
+  65,878 to 1.8bn visits a month and the top 10 tools hold
+  65% of it, so any average over traffic is really a statement about a handful of
+  companies. Starting price is a mixed unit too: 71 rows are $0 because the tool is free,
+  and a few sit at $500-1,000, which is why the page leads with the median (24) and shows
+  means only where the comparison is explicitly labelled as a mean.</p>
+  <p>Nothing here is a ranking of quality. Rating and traffic are only weakly related (r = 0.22) and
+  agentic capability scores are even weaker against traffic (r = 0.10), so this file cannot tell you which tool is
+  best, only how the 500 are distributed by category, price and traffic.</p>
+</section>
+
+<footer>
+  <span>AI tools market - built from top100_ai_tools_2026.csv (500 rows)</span>
+  <span>Filter with the controls above. Charts redraw on every change.</span>
+</footer>
+</div>
+<script>window.DATA = {"k":["rank","c","pm","pr","tr","rt","ag","api","yr"],"rows":[[1,19,1,20.0,1800000000.0,4.8,9.5,1,2022],[2,19,1,19.99,500000000.0,4.7,9.3,1,2023],[3,2,1,15.0,500000000.0,4.6,6.0,1,2023],[4,19,1,9.99,300000000.0,4.3,6.0,0,2022],[5,19,1,20.0,200000000.0,4.8,9.4,1,2023],[6,9,1,12.0,200000000.0,4.4,7.5,1,2023],[7,6,1,20.0,100000000.0,4.6,8.5,1,2022],[8,3,1,30.0,100000000.0,4.5,6.0,1,2009],[9,9,2,30.0,100000000.0,4.5,8.0,1,2023],[10,7,2,10.0,80000000.0,4.6,8.0,1,2021],[11,9,2,30.0,80000000.0,4.3,7.5,1,2023],[12,1,1,0.0,60000000.0,4.3,7.0,1,2023],[13,2,2,10.0,50000000.0,4.7,5.0,0,2022],[14,21,1,8.74,50000000.0,4.7,3.0,1,2017],[15,2,1,4.99,50000000.0,4.5,5.0,1,2023],[16,5,2,14.99,50000000.0,4.6,7.0,0,2023],[17,20,1,17.0,50000000.0,4.1,6.0,0,2016],[18,9,1,0.0,50000000.0,4.3,7.0,0,2023],[19,2,0,0.0,40000000.0,4.4,4.5,1,2022],[20,9,1,10.0,40000000.0,4.5,7.0,1,2023],[21,1,2,75.0,40000000.0,4.2,8.0,1,2016],[22,2,4,0.0,30000000.0,4.5,4.0,1,2023],[23,7,1,25.0,30000000.0,4.3,7.5,1,2023],[24,4,1,5.0,30000000.0,4.7,6.0,1,2022],[25,11,1,29.99,30000000.0,4.4,8.5,1,2023],[26,0,1,9.0,30000000.0,4.7,7.0,1,2016],[27,2,1,9.0,30000000.0,4.4,2.0,1,2019],[28,6,1,7.99,30000000.0,4.5,6.0,1,2009],[29,2,1,9.99,30000000.0,4.3,3.0,0,2019],[30,9,1,8.15,30000000.0,4.2,6.5,1,2023],[31,9,2,12.5,30000000.0,4.5,7.0,1,2023],[32,7,1,20.0,20000000.0,4.7,8.5,1,2023],[33,8,1,15.0,20000000.0,4.5,6.5,1,2018],[34,12,2,55.0,20000000.0,4.2,7.5,1,2023],[35,19,0,0.0,20000000.0,4.4,7.0,0,2023],[36,2,1,7.99,20000000.0,4.1,3.0,0,2018],[37,9,1,12.0,20000000.0,4.4,5.0,1,2013],[38,5,1,59.0,20000000.0,4.2,6.5,0,2023],[39,0,3,0.0,20000000.0,4.4,9.0,1,2021],[40,1,1,129.95,20000000.0,4.5,6.5,1,2022],[41,9,1,20.0,20000000.0,4.3,6.5,1,2023],[42,9,1,22.5,20000000.0,4.1,6.5,1,2023],[43,4,1,8.0,15000000.0,4.5,4.5,0,2023],[44,12,2,39.0,15000000.0,4.4,8.0,1,2023],[45,0,0,0.0,15000000.0,4.6,8.5,1,2024],[46,20,1,23.0,15000000.0,4.4,6.0,1,2023],[47,1,2,99.0,15000000.0,4.6,5.5,1,2023],[48,9,2,12.0,15000000.0,4.4,6.5,1,2023],[49,9,1,7.0,15000000.0,4.4,7.0,1,2023],[50,9,2,13.49,15000000.0,4.3,6.5,1,2023],[51,9,2,5.75,15000000.0,4.2,6.0,1,2023],[52,3,2,49.0,10000000.0,4.3,7.0,1,2021],[53,9,1,17.0,10000000.0,4.3,6.0,1,2016],[54,8,2,20.0,10000000.0,4.6,6.0,1,2024],[55,8,1,24.0,10000000.0,4.4,6.0,1,2021],[56,2,1,12.0,10000000.0,4.5,5.0,1,2022],[57,11,1,9.0,10000000.0,4.3,7.5,1,2012],[58,0,1,0.0,10000000.0,4.5,9.0,1,2023],[59,5,0,0.0,10000000.0,4.4,5.0,0,2018],[60,0,3,0.0,10000000.0,4.4,9.0,1,2021],[61,0,3,0.0,10000000.0,4.3,8.5,1,2023],[62,7,1,15.0,10000000.0,4.3,7.0,1,2019],[63,20,1,20.0,10000000.0,4.4,6.5,1,2023],[64,1,1,6.0,10000000.0,4.3,6.0,1,2023],[65,1,2,99.0,10000000.0,4.2,6.5,1,2023],[66,2,1,8.99,10000000.0,4.2,4.0,1,2022],[67,0,0,0.0,10000000.0,4.6,4.5,1,2022],[68,3,1,36.0,8000000.0,4.2,6.5,1,2020],[69,8,1,8.0,8000000.0,4.2,5.5,0,2023],[70,8,2,29.0,8000000.0,4.4,6.0,1,2017],[71,0,0,0.0,8000000.0,4.4,9.7,1,2022],[72,12,1,15.0,8000000.0,4.1,7.0,1,2020],[73,0,2,0.0,8000000.0,4.3,8.5,1,2019],[74,9,1,10.0,8000000.0,4.6,5.0,1,2020],[75,8,1,20.0,8000000.0,4.3,5.5,1,2019],[76,3,1,16.0,6000000.0,4.2,6.5,1,2021],[77,8,2,35.0,6000000.0,4.6,6.5,1,2024],[78,9,1,18.0,5000000.0,4.4,7.5,1,2020],[79,4,1,10.0,5000000.0,4.3,4.0,0,2024],[80,4,1,19.0,5000000.0,4.4,4.5,1,2020],[81,4,1,24.0,5000000.0,4.4,6.5,1,2017],[82,17,0,0.0,5000000.0,3.9,9.8,1,2023],[83,11,0,20.0,5000000.0,4.5,8.0,1,2019],[84,1,2,40.0,5000000.0,4.1,7.5,1,2015],[85,0,1,0.0,5000000.0,4.5,5.0,1,2017],[86,0,3,0.0,5000000.0,4.4,7.0,1,2022],[87,2,1,7.0,5000000.0,4.3,2.0,1,2020],[88,2,2,199.0,5000000.0,4.6,3.0,0,2021],[89,9,1,29.0,5000000.0,4.5,5.0,1,2020],[90,9,1,20.0,5000000.0,4.2,6.5,1,2021],[91,9,1,12.0,5000000.0,4.2,5.0,1,2018],[92,9,1,15.0,5000000.0,4.4,6.0,1,2022],[93,6,0,0.0,5000000.0,4.5,5.0,1,2015],[94,7,1,15.0,5000000.0,4.4,7.5,1,2021],[95,7,1,9.0,5000000.0,4.3,8.0,1,2023],[96,7,1,19.0,5000000.0,4.2,7.0,1,2022],[97,1,2,1000.0,5000000.0,4.2,6.0,1,2023],[98,2,1,12.0,5000000.0,4.0,3.5,0,2021],[99,2,1,10.0,5000000.0,4.3,4.0,0,2019],[100,8,1,13.99,5000000.0,4.4,5.0,0,2021],[101,8,1,15.0,5000000.0,4.4,6.0,1,2022],[102,4,1,16.0,5000000.0,4.5,4.0,1,2017],[103,4,1,1.5,5000000.0,4.3,4.0,1,2010],[104,0,1,5.0,5000000.0,4.1,5.0,1,2016],[105,0,1,25.0,5000000.0,4.5,7.0,1,2023],[106,1,1,15.0,5000000.0,4.4,7.0,1,2015],[107,12,1,29.0,5000000.0,4.4,7.5,1,2019],[108,3,2,11.29,4912906.0,4.27,6.57,1,2021],[109,3,1,14.24,4826626.0,4.49,6.91,0,2024],[110,1,2,52.82,4547499.0,4.49,6.49,1,2023],[111,3,2,24.33,4265690.0,4.34,6.76,1,2025],[112,5,1,10.08,4112596.0,3.99,5.76,0,2025],[113,8,1,19.0,4000000.0,4.2,4.5,1,2021],[114,8,1,19.0,4000000.0,4.2,4.5,1,2021],[115,5,1,29.94,3830231.0,4.39,6.37,1,2023],[116,3,1,47.83,3823939.0,4.26,6.35,1,2021],[117,1,1,70.22,3631487.0,4.13,6.03,1,2022],[118,5,2,19.5,3547937.0,4.31,6.63,0,2023],[119,5,2,17.17,3547535.0,4.26,5.23,0,2022],[120,3,1,32.59,3265270.0,4.34,5.82,1,2023],[121,1,2,93.77,3123242.0,4.09,6.32,1,2023],[122,8,1,29.0,3000000.0,4.1,4.5,1,2017],[123,17,1,40.0,3000000.0,3.8,9.5,1,2023],[124,2,0,0.0,3000000.0,4.3,2.0,1,2022],[125,9,1,19.0,3000000.0,4.3,7.5,1,2019],[126,9,2,34.0,3000000.0,4.3,7.0,1,2019],[127,6,1,9.99,3000000.0,4.3,6.5,1,2021],[128,6,1,5.0,3000000.0,4.1,5.5,0,2023],[129,20,2,20.0,3000000.0,4.0,5.5,1,2019],[130,1,2,89.0,3000000.0,4.4,6.5,1,2017],[131,8,1,28.0,3000000.0,4.3,5.0,1,2021],[132,2,1,8.99,3000000.0,4.2,4.0,0,2018],[133,4,0,0.0,3000000.0,4.5,4.5,0,2022],[134,0,1,70.0,3000000.0,4.4,7.0,1,2021],[135,9,2,8.0,3000000.0,4.6,6.0,1,2023],[136,5,2,13.07,2970589.0,3.96,6.46,0,2025],[137,1,1,58.52,2946743.0,4.49,5.63,0,2024],[138,7,1,34.94,2941406.0,4.09,8.28,1,2022],[139,5,2,14.29,2895592.0,4.35,8.0,1,2022],[140,1,1,32.44,2891401.0,4.02,5.16,1,2024],[141,3,2,13.33,2869757.0,4.02,6.97,1,2024],[142,3,1,24.06,2851328.0,4.41,5.79,0,2024],[143,2,2,23.96,2832158.0,4.13,4.18,1,2025],[144,3,1,26.42,2817331.0,4.39,6.71,1,2025],[145,7,2,34.36,2799728.0,4.0,8.72,0,2023],[146,2,2,13.02,2798641.0,4.05,3.72,0,2025],[147,2,1,47.21,2708171.0,4.37,4.3,0,2022],[148,1,2,32.92,2669796.0,4.37,7.38,1,2023],[149,4,2,11.53,2656430.0,4.12,5.11,0,2025],[150,5,1,22.64,2529524.0,4.36,6.58,0,2023],[151,3,2,35.91,2507738.0,4.25,5.23,1,2024],[152,1,1,32.8,2391381.0,4.17,7.88,1,2020],[153,5,1,14.52,2358494.0,4.37,5.09,0,2025],[154,5,2,17.57,2332169.0,4.28,6.36,0,2021],[155,8,1,16.19,2267194.0,4.45,3.39,1,2025],[156,7,1,22.95,2234185.0,4.16,6.82,0,2021],[157,2,1,10.81,2233552.0,4.03,5.85,1,2024],[158,1,1,98.12,2221389.0,4.03,7.53,1,2021],[159,1,2,39.19,2205712.0,4.17,6.16,1,2022],[160,2,1,16.32,2172807.0,4.44,5.9,1,2023],[161,3,1,16.95,2153178.0,4.23,5.52,1,2025],[162,1,1,90.12,2148378.0,4.02,5.52,1,2025],[163,3,2,24.19,2051935.0,4.14,5.81,1,2022],[164,8,2,0.0,2000000.0,4.2,6.0,1,2020],[165,2,0,0.0,2000000.0,3.8,2.0,0,2015],[166,9,2,14.99,2000000.0,4.1,7.0,1,2020],[167,9,1,10.0,2000000.0,4.4,7.0,1,2020],[168,5,1,4.0,2000000.0,4.5,7.5,0,2023],[169,6,1,12.0,2000000.0,4.3,7.0,1,2021],[170,6,1,20.0,2000000.0,4.3,5.5,1,2018],[171,6,1,9.99,2000000.0,4.2,6.5,1,2023],[172,0,0,0.0,2000000.0,4.5,9.0,1,2023],[173,20,2,15.0,2000000.0,4.0,5.5,0,2022],[174,1,1,32.0,2000000.0,4.2,5.5,1,2023],[175,8,1,15.0,2000000.0,4.2,5.0,0,2022],[176,4,1,23.99,2000000.0,4.3,5.5,1,2021],[177,4,0,0.0,2000000.0,4.4,3.5,0,2020],[178,0,3,0.0,2000000.0,4.5,6.0,1,2017],[179,0,2,0.0,2000000.0,4.3,5.0,1,2016],[180,0,1,0.0,2000000.0,4.5,6.5,1,2020],[181,0,1,30.0,2000000.0,4.2,7.0,1,2013],[182,0,1,0.0,2000000.0,4.6,7.5,1,2016],[183,0,1,45.0,2000000.0,4.3,7.5,1,2018],[184,12,2,10.0,2000000.0,4.3,7.5,1,2019],[185,8,1,12.68,1998276.0,3.92,4.61,0,2025],[186,2,1,41.71,1969606.0,4.28,5.3,1,2023],[187,4,1,15.63,1947927.0,4.13,5.65,0,2023],[188,13,2,76.84,1913145.0,4.08,6.21,1,2021],[189,5,1,14.31,1884096.0,4.2,5.87,1,2023],[190,8,2,20.75,1882806.0,4.32,3.65,1,2023],[191,1,1,73.49,1878702.0,4.46,7.48,1,2024],[192,12,1,84.7,1868613.0,4.32,7.35,0,2022],[193,3,2,16.54,1867184.0,4.11,5.28,1,2022],[194,5,1,15.26,1850500.0,4.04,5.0,1,2025],[195,5,2,10.33,1825261.0,4.22,6.0,1,2022],[196,3,2,44.98,1821249.0,4.36,6.85,1,2022],[197,2,1,15.41,1816402.0,4.3,4.94,1,2023],[198,6,2,15.65,1799859.0,4.27,5.91,1,2022],[199,7,1,21.94,1793965.0,4.1,7.66,1,2022],[200,3,2,28.89,1793815.0,3.93,5.53,0,2023],[201,17,1,10.93,1783230.0,4.21,9.35,0,2025],[202,5,2,12.84,1761422.0,4.07,6.17,1,2023],[203,7,1,20.66,1744307.0,4.16,7.21,1,2024],[204,4,2,23.97,1730833.0,4.38,3.48,1,2025],[205,6,1,17.66,1723899.0,4.12,5.69,1,2024],[206,1,2,52.29,1719214.0,4.34,5.1,1,2023],[207,12,2,48.78,1709080.0,4.1,6.89,1,2025],[208,4,1,37.85,1705268.0,4.17,5.98,1,2024],[209,5,1,14.98,1700558.0,4.02,6.28,0,2021],[210,5,1,22.83,1698338.0,4.03,7.13,1,2022],[211,1,2,74.13,1691271.0,4.48,7.3,0,2024],[212,4,2,28.61,1677937.0,4.11,4.56,1,2022],[213,1,1,73.1,1613596.0,4.06,5.61,0,2022],[214,5,2,19.75,1596945.0,4.28,6.03,1,2022],[215,13,1,50.9,1588790.0,4.19,5.75,1,2024],[216,7,1,15.6,1588607.0,4.2,5.2,1,2023],[217,7,1,24.91,1581398.0,4.36,8.51,1,2022],[218,0,1,47.92,1549131.0,4.37,8.57,1,2025],[219,2,1,24.65,1540641.0,4.44,4.2,1,2022],[220,17,0,0.0,1515875.0,4.29,9.31,1,2025],[221,12,1,98.78,1515388.0,4.06,7.19,1,2025],[222,3,2,15.71,1491168.0,4.34,5.48,0,2025],[223,3,2,33.04,1482111.0,3.92,6.37,1,2022],[224,0,2,43.58,1479811.0,4.35,7.33,0,2023],[225,0,2,27.69,1469672.0,4.27,8.59,0,2023],[226,5,1,14.51,1465025.0,4.38,5.4,1,2025],[227,6,2,10.58,1463436.0,4.5,5.36,1,2021],[228,17,0,0.0,1447891.0,4.33,9.08,1,2025],[229,4,2,11.56,1445036.0,4.09,4.36,0,2024],[230,3,2,15.18,1444949.0,4.17,6.46,1,2022],[231,3,1,28.27,1431103.0,4.07,6.64,1,2020],[232,3,2,14.71,1419855.0,4.48,5.6,1,2021],[233,13,2,37.51,1411982.0,4.2,5.31,1,2021],[234,5,2,16.33,1393813.0,4.05,7.89,1,2023],[235,1,1,167.77,1377722.0,4.3,6.99,1,2023],[236,12,2,56.55,1362485.0,4.38,7.48,0,2024],[237,0,1,36.59,1353641.0,4.11,8.45,1,2023],[238,4,2,20.61,1349530.0,4.25,4.42,1,2024],[239,2,1,26.82,1330653.0,4.42,4.23,1,2022],[240,2,1,27.44,1311468.0,4.21,5.63,1,2022],[241,7,2,24.0,1280837.0,4.2,6.63,1,2022],[242,7,1,17.26,1275693.0,4.3,7.04,1,2024],[243,5,1,17.44,1271187.0,4.14,6.0,1,2024],[244,4,1,24.33,1260272.0,4.23,5.46,0,2023],[245,1,1,96.83,1256122.0,4.07,6.95,1,2023],[246,8,2,14.82,1245163.0,4.15,4.42,1,2021],[247,5,2,19.21,1220202.0,3.96,6.88,1,2023],[248,1,2,122.02,1216446.0,4.24,7.13,1,2022],[249,0,1,18.53,1156321.0,4.25,8.24,1,2025],[250,13,1,39.08,1151364.0,4.14,5.74,1,2025],[251,5,2,13.0,1145263.0,4.08,6.89,0,2024],[252,1,1,181.88,1133465.0,4.5,7.62,1,2022],[253,3,2,13.45,1116640.0,4.04,5.15,1,2025],[254,7,2,18.2,1091614.0,4.05,6.66,1,2024],[255,5,1,17.98,1062639.0,4.0,6.06,1,2024],[256,13,1,45.08,1056368.0,4.13,6.34,1,2023],[257,13,1,38.88,1051501.0,4.18,5.49,1,2023],[258,12,2,53.46,1043636.0,4.03,7.07,1,2022],[259,17,0,0.0,1040608.0,4.3,9.18,0,2024],[260,4,1,19.28,1036712.0,4.07,5.42,1,2022],[261,4,2,10.91,1028927.0,4.39,3.11,1,2023],[262,4,2,15.81,1024688.0,4.25,5.93,1,2024],[263,3,1,23.71,1010941.0,4.07,5.6,1,2021],[264,12,2,90.68,1010852.0,4.14,6.37,1,2022],[265,2,2,14.21,1005199.0,4.04,5.27,1,2022],[266,6,1,12.0,1000000.0,4.2,5.0,0,2022],[267,0,0,0.0,1000000.0,4.4,9.0,1,2023],[268,7,2,500.0,1000000.0,4.0,9.8,1,2024],[269,1,2,189.0,1000000.0,4.4,5.5,1,2019],[270,1,2,149.0,1000000.0,4.2,6.0,1,2015],[271,8,2,20.0,1000000.0,4.1,4.5,1,2020],[272,8,1,29.0,1000000.0,4.1,5.5,1,2021],[273,8,1,10.0,1000000.0,4.1,5.5,0,2020],[274,4,1,11.0,1000000.0,4.2,3.5,1,2021],[275,0,0,0.0,1000000.0,4.4,5.0,1,2021],[276,0,1,0.0,1000000.0,4.2,4.5,1,2018],[277,0,3,0.0,1000000.0,4.4,8.0,1,2022],[278,0,3,0.0,1000000.0,4.3,7.5,1,2022],[279,0,0,0.0,1000000.0,4.4,7.0,1,2019],[280,0,1,50.0,1000000.0,4.4,8.5,1,2019],[281,0,1,495.0,1000000.0,4.3,8.0,1,2017],[282,17,1,98.95,994787.0,4.24,9.24,1,2025],[283,6,2,211.81,993140.0,4.13,7.35,1,2022],[284,2,2,24.25,991571.0,4.47,5.84,1,2022],[285,10,2,125.77,990704.0,4.16,7.79,1,2025],[286,14,1,148.83,988456.0,4.2,7.37,1,2024],[287,12,2,90.37,986486.0,4.07,6.32,1,2021],[288,10,2,71.94,985506.0,4.14,7.87,1,2020],[289,14,1,294.41,985364.0,4.16,6.83,1,2024],[290,6,2,105.95,982277.0,4.37,6.92,0,2021],[291,15,2,0.0,981639.0,4.29,6.05,1,2024],[292,3,2,25.63,979036.0,4.05,5.47,0,2024],[293,15,2,0.0,978146.0,4.44,5.25,1,2022],[294,13,2,159.99,963994.0,4.26,7.97,1,2021],[295,1,1,163.63,953987.0,4.38,7.62,1,2020],[296,10,2,192.95,946432.0,4.27,8.12,1,2024],[297,8,2,12.0,938824.0,4.17,4.63,1,2025],[298,15,2,0.0,935922.0,4.36,6.26,1,2025],[299,10,2,190.78,934541.0,4.4,7.58,1,2024],[300,13,1,19.73,924703.0,4.4,5.6,1,2023],[301,6,2,207.9,921609.0,4.4,6.98,1,2023],[302,4,1,22.43,921594.0,4.34,5.17,1,2021],[303,10,2,290.8,920934.0,4.49,8.16,1,2020],[304,6,2,245.52,917629.0,4.14,7.23,1,2023],[305,17,1,90.77,916356.0,4.14,9.81,1,2024],[306,6,2,193.79,910065.0,4.37,6.64,1,2021],[307,6,2,147.39,909859.0,4.27,7.38,0,2020],[308,8,2,10.12,900840.0,4.28,3.8,0,2021],[309,1,1,91.76,896582.0,4.04,5.33,1,2025],[310,12,2,70.95,894724.0,4.23,7.72,0,2024],[311,6,2,191.38,894068.0,4.08,7.22,1,2023],[312,1,1,183.73,885179.0,4.4,6.35,0,2024],[313,7,1,21.57,879918.0,4.25,7.4,1,2021],[314,15,2,0.0,878086.0,4.12,5.04,1,2025],[315,13,2,73.61,870952.0,4.11,5.16,1,2025],[316,5,1,13.57,870079.0,4.07,6.77,0,2024],[317,7,1,11.88,864855.0,4.32,5.9,1,2024],[318,16,2,218.29,855944.0,4.27,7.61,1,2022],[319,10,2,161.03,852524.0,4.27,8.38,1,2020],[320,2,1,33.05,848230.0,4.19,4.52,1,2025],[321,8,2,13.35,844004.0,4.11,4.77,0,2024],[322,17,1,4.28,838914.0,3.9,9.4,1,2024],[323,3,2,15.38,835069.0,4.27,5.19,1,2025],[324,17,1,36.38,833738.0,4.29,9.12,0,2023],[325,11,2,221.48,833723.0,4.2,8.54,1,2023],[326,7,1,21.63,831663.0,4.37,8.05,1,2025],[327,14,1,87.63,830302.0,4.37,6.17,1,2024],[328,2,2,48.94,829515.0,4.3,5.18,1,2025],[329,10,2,87.71,824042.0,4.18,8.0,1,2023],[330,18,2,40.38,824016.0,4.11,7.69,1,2022],[331,10,2,89.25,819380.0,4.22,8.41,1,2021],[332,3,1,18.12,817714.0,4.41,6.25,1,2020],[333,6,2,214.47,813824.0,4.16,6.05,1,2022],[334,11,2,86.8,813793.0,4.12,9.15,1,2021],[335,5,1,11.23,813427.0,4.09,6.28,0,2025],[336,2,2,28.28,812374.0,4.48,5.65,0,2023],[337,11,2,48.46,809641.0,4.13,7.48,0,2020],[338,6,2,80.35,809489.0,4.22,7.79,1,2022],[339,0,1,41.21,806396.0,4.24,6.08,0,2023],[340,15,2,0.0,800674.0,4.12,5.01,0,2024],[341,0,3,0.0,793169.0,4.55,7.26,1,2023],[342,11,2,293.51,790203.0,4.2,8.02,1,2025],[343,10,2,201.64,789786.0,4.43,7.53,0,2025],[344,4,1,11.45,785657.0,4.25,4.76,1,2024],[345,4,1,23.25,766183.0,4.25,4.4,1,2022],[346,11,2,57.19,760626.0,4.3,8.48,0,2024],[347,10,2,169.48,753516.0,4.27,6.24,1,2023],[348,14,2,71.34,748665.0,4.22,6.49,0,2022],[349,0,1,92.67,746002.0,4.27,7.72,0,2022],[350,2,1,28.48,745702.0,4.3,5.22,1,2023],[351,13,2,68.15,738905.0,4.37,6.89,1,2023],[352,4,1,12.06,736804.0,4.08,4.2,1,2022],[353,1,1,27.48,727430.0,4.4,5.28,0,2022],[354,0,2,62.05,725850.0,4.22,6.65,1,2024],[355,4,2,43.82,719070.0,4.23,4.31,0,2022],[356,10,2,202.22,715519.0,4.15,7.7,1,2021],[357,0,2,32.22,715333.0,4.3,8.31,1,2024],[358,0,3,0.0,710224.0,4.2,8.55,1,2025],[359,4,1,23.62,707380.0,4.15,4.19,0,2025],[360,17,0,0.0,692411.0,4.43,9.14,1,2025],[361,10,2,172.39,690996.0,4.02,7.73,0,2025],[362,6,2,230.57,686187.0,4.41,6.37,1,2022],[363,7,1,35.78,684674.0,4.47,7.44,1,2024],[364,0,1,54.05,684041.0,4.22,6.82,0,2024],[365,0,3,0.0,674295.0,4.41,8.4,0,2023],[366,16,2,53.56,667851.0,4.14,8.68,1,2022],[367,12,2,82.24,665979.0,4.09,6.73,0,2023],[368,12,2,78.37,661957.0,4.14,6.54,1,2022],[369,3,2,29.49,656106.0,4.29,6.01,1,2024],[370,11,2,28.21,655550.0,4.39,6.84,1,2021],[371,0,2,16.74,650292.0,4.46,7.55,1,2023],[372,13,2,131.7,645617.0,4.28,8.36,1,2022],[373,15,2,0.0,633541.0,4.1,6.72,0,2019],[374,8,2,13.5,625119.0,3.97,4.54,1,2022],[375,6,2,139.55,621433.0,4.19,7.61,1,2022],[376,10,2,195.12,596574.0,4.34,6.62,1,2023],[377,4,2,25.11,592374.0,4.16,4.9,0,2024],[378,14,2,59.99,589368.0,4.15,7.04,1,2025],[379,8,1,14.81,582238.0,4.05,3.07,1,2021],[380,0,3,0.0,578938.0,4.6,7.59,1,2022],[381,16,2,109.64,578715.0,4.11,7.77,1,2023],[382,15,2,0.0,578073.0,4.46,6.19,1,2024],[383,5,1,14.31,577448.0,4.31,6.53,1,2025],[384,13,2,134.39,575528.0,4.26,8.46,1,2021],[385,15,2,0.0,569865.0,4.14,6.0,1,2022],[386,12,2,71.29,565329.0,4.28,7.12,1,2024],[387,7,2,22.51,555674.0,4.28,8.18,1,2023],[388,7,2,26.34,551293.0,4.08,7.83,1,2024],[389,0,2,47.77,550246.0,4.13,6.28,1,2022],[390,10,2,139.18,543973.0,4.2,6.04,1,2021],[391,16,1,110.81,532067.0,4.23,7.59,0,2019],[392,13,2,229.89,529893.0,4.45,8.94,0,2025],[393,6,2,248.12,517035.0,4.09,6.86,1,2022],[394,16,2,63.46,513741.0,4.01,8.07,1,2025],[395,5,2,18.65,509655.0,4.23,6.09,0,2022],[396,17,0,0.0,506694.0,4.33,9.83,1,2025],[397,3,2,10.68,501423.0,4.41,6.58,1,2023],[398,6,2,29.0,500000.0,4.0,6.0,1,2022],[399,7,0,0.0,500000.0,3.9,9.5,1,2024],[400,0,2,0.0,500000.0,4.3,7.5,1,2019],[401,0,3,0.0,500000.0,4.5,7.0,1,2021],[402,0,0,0.0,500000.0,4.3,7.0,1,2022],[403,0,1,0.0,500000.0,4.4,7.0,1,2021],[404,16,2,77.55,499974.0,4.15,7.89,1,2023],[405,18,2,0.0,499117.0,4.34,7.92,1,2025],[406,18,2,0.0,497710.0,4.56,8.0,1,2025],[407,14,2,154.12,496323.0,4.41,7.14,0,2025],[408,16,2,179.57,495833.0,4.15,8.37,1,2024],[409,3,2,28.29,495188.0,4.38,5.45,1,2025],[410,17,2,94.96,490084.0,4.22,9.08,0,2024],[411,18,2,0.0,489078.0,4.49,9.0,1,2020],[412,10,2,200.7,472096.0,4.47,9.43,1,2021],[413,15,2,0.0,469008.0,4.64,7.59,1,2019],[414,14,2,134.93,468292.0,4.27,6.2,1,2025],[415,10,2,355.15,464962.0,4.47,8.15,1,2021],[416,17,2,88.53,460572.0,4.44,9.26,1,2025],[417,16,1,118.13,459513.0,4.39,6.91,0,2022],[418,11,2,297.09,459315.0,4.2,9.14,1,2023],[419,10,2,125.18,456947.0,4.47,8.07,1,2025],[420,3,1,13.68,447935.0,4.18,5.32,1,2023],[421,16,2,64.93,446337.0,4.29,7.2,1,2020],[422,14,2,154.1,443265.0,4.51,7.84,1,2025],[423,10,2,69.98,433451.0,4.32,7.4,1,2020],[424,16,2,92.93,431607.0,4.39,7.67,1,2023],[425,12,2,56.76,412071.0,4.31,6.41,1,2022],[426,18,2,35.76,411847.0,4.2,6.1,1,2024],[427,6,1,11.14,401984.0,4.26,5.48,1,2023],[428,13,2,109.98,391668.0,4.12,7.45,1,2022],[429,13,2,70.18,382416.0,4.18,6.99,1,2022],[430,4,1,22.24,380806.0,4.03,3.8,1,2025],[431,17,1,20.83,371306.0,4.11,9.75,1,2025],[432,7,2,24.33,365736.0,4.17,5.88,1,2025],[433,18,2,0.0,361307.0,4.5,7.6,0,2019],[434,0,2,45.78,357259.0,4.11,7.13,1,2025],[435,14,2,490.98,356028.0,4.32,7.8,1,2024],[436,5,2,14.07,355919.0,4.27,5.56,1,2022],[437,12,1,77.2,350956.0,4.22,6.55,1,2023],[438,11,2,247.22,348235.0,4.4,8.05,1,2022],[439,6,2,160.4,347582.0,4.44,6.2,1,2024],[440,0,2,59.66,347231.0,4.15,6.16,1,2024],[441,0,1,68.78,346174.0,4.25,7.84,1,2022],[442,15,2,0.0,341296.0,4.4,5.7,1,2023],[443,18,2,0.0,340094.0,4.67,8.16,1,2020],[444,15,2,384.56,320485.0,4.63,6.57,1,2022],[445,10,2,336.9,315979.0,4.41,9.06,1,2021],[446,15,2,358.91,311562.0,4.41,7.1,0,2022],[447,18,2,39.44,308727.0,4.34,6.8,0,2021],[448,15,2,336.68,308663.0,4.7,7.55,1,2024],[449,11,1,57.31,303993.0,4.2,7.73,1,2022],[450,0,3,0.0,300000.0,4.1,6.5,1,2020],[451,15,2,361.16,299403.0,4.44,6.4,1,2022],[452,15,2,0.0,298652.0,4.33,8.66,0,2019],[453,18,2,0.0,295849.0,4.42,7.61,1,2019],[454,10,2,198.85,279511.0,4.5,9.05,1,2021],[455,16,2,69.11,279488.0,4.38,6.54,1,2023],[456,4,2,19.23,278868.0,4.02,4.66,0,2022],[457,11,1,94.98,275284.0,4.39,7.62,0,2023],[458,4,2,28.59,274069.0,4.29,5.99,1,2024],[459,15,2,329.92,271794.0,4.29,7.27,1,2025],[460,16,2,131.87,265364.0,4.02,7.49,1,2024],[461,11,2,292.6,262924.0,4.27,8.78,1,2025],[462,10,2,364.37,259952.0,4.41,9.1,1,2021],[463,11,2,61.03,256175.0,4.24,7.03,1,2024],[464,13,1,72.97,239854.0,4.1,6.67,1,2025],[465,0,2,93.78,238394.0,4.15,7.68,1,2023],[466,14,2,186.28,236937.0,4.33,6.97,1,2025],[467,10,2,159.76,235300.0,4.17,7.82,0,2020],[468,17,1,77.71,234618.0,4.05,9.66,1,2024],[469,11,2,33.19,233096.0,4.3,7.75,1,2020],[470,0,2,38.77,227767.0,4.02,6.84,1,2025],[471,13,2,70.28,225880.0,4.12,5.78,0,2025],[472,16,2,186.88,218710.0,4.23,6.54,1,2021],[473,7,2,14.29,217149.0,4.42,5.86,1,2024],[474,10,2,172.65,216837.0,4.46,9.94,1,2023],[475,14,2,166.38,207006.0,4.56,6.09,1,2021],[476,11,2,39.59,201514.0,4.02,7.89,1,2023],[477,10,2,154.9,200407.0,4.46,8.94,1,2025],[478,0,3,0.0,198042.0,4.36,7.75,1,2022],[479,14,2,397.55,190815.0,4.56,6.04,1,2021],[480,0,3,0.0,190581.0,4.42,7.02,1,2024],[481,0,3,0.0,181896.0,4.57,7.22,1,2023],[482,16,2,143.42,179184.0,4.25,7.76,0,2023],[483,14,2,49.15,178645.0,4.27,7.8,0,2025],[484,14,2,360.27,171750.0,4.41,7.45,1,2020],[485,14,2,34.14,170499.0,4.12,7.29,1,2025],[486,14,2,201.47,168872.0,4.15,7.25,1,2025],[487,18,2,0.0,164886.0,4.68,7.96,1,2023],[488,10,2,174.84,164879.0,4.28,8.62,1,2025],[489,13,2,58.23,153015.0,4.47,8.41,1,2025],[490,11,2,182.06,150931.0,4.28,8.87,1,2024],[491,16,2,178.46,150126.0,4.35,7.66,0,2022],[492,15,2,325.24,148688.0,4.62,7.62,1,2024],[493,18,1,47.46,127172.0,4.39,7.0,1,2025],[494,14,2,209.89,125420.0,4.45,7.36,1,2022],[495,6,2,288.3,116078.0,4.18,6.38,1,2025],[496,6,2,196.25,114463.0,4.1,6.08,0,2023],[497,16,2,71.45,101182.0,4.18,7.39,1,2023],[498,14,2,414.84,88779.0,4.38,7.2,1,2023],[499,16,2,84.36,80270.0,4.22,7.35,1,2021],[500,18,2,0.0,65878.0,4.45,8.25,1,2021]],"names":["ChatGPT","Gemini","Canva AI","Character.AI","Claude","Google Workspace AI","Perplexity AI","Grammarly","Microsoft 365 Copilot","GitHub Copilot","Teams Copilot","HubSpot AI","Midjourney","DeepL","Adobe Firefly","Duolingo Max","Wix ADI","Zoom AI Companion","Stable Diffusion","Notion AI","Salesforce Einstein","DALL-E 3","Replit AI","ElevenLabs","Zapier AI","Hugging Face","Remove.bg","Wolfram Alpha","Remini","Jira AI","Slack AI","Cursor","RunwayML","Zendesk AI","Pi by Inflection","Lensa AI","Calendly AI","Coursera Coach","Azure OpenAI","Semrush AI","Airtable AI","Webex AI","Suno","Intercom Fin","Llama 3","Webflow AI","Ahrefs AI","Monday AI","ClickUp AI","Asana AI","Confluence AI","Jasper","Otter.ai","Sora","HeyGen","Leonardo AI","Make (Integromat)","Mistral AI","Socratic by Google","Vertex AI","AWS Bedrock","Tabnine","Framer AI","Buffer AI","Hootsuite AI","Fotor AI","Whisper","Copy.ai","Pika Labs","Synthesia","LangChain","Freshdesk AI","Cohere","Obsidian AI","InVideo AI","Writesonic","Runway Gen-3","Fireflies.ai","Udio","Murf AI","Descript","AutoGPT","n8n","Drift","Weights & Biases","Replicate","Cleanup.pictures","Topaz Photo AI","Scribe","Tome","Beautiful.ai","Gamma","Semantic Scholar","Codeium","Sourcegraph Cody","Amazon CodeWhisperer","Brandwatch AI","Deep Nostalgia","NightCafe","Captions","Opus Clip","Krisp","Rev AI","Deep AI","Supabase AI","ManyChat","Tidio","Nimbus Bot","Terra Studio","Vapor Intelligence","Koral Suite","Ember Genius","Pictory","Pictory AI","Sigma Mind","Quartz Bot","Rhino Suite","Warp Flow","Koral Vision","Iris Pilot","Rhino Mind","Lumen5","AgentGPT","Upscayl","Taskade","Motion","Consensus","ChatPDF","10Web","Surfer SEO","Fliki","Artbreeder","Adobe Podcast","Pinecone","Linear AI","Nodus Mind","Glyph Mind","Onyx Hub","Cipher Spark","Echo Studio","Koral Forge","Ember Suite","Zenith Studio","Unity Vision","Rhino Forge","Unity GPT","Nova AI","Warp Pilot","Karma Studio","Atlas Suite","Helix Pro","Quartz Intelligence","Koral Pilot","Neon Engine","Arcane Engine","Koral Flow","Echo Genius","Synth Genius","Ultra GPT","Raven Pro","Orbit Engine","Unity Suite","Xenon Plus","Tavus","DeepDream","Mem AI","Reclaim AI","Khanmigo","Elicit","Scite","Humata","Dify","Durable","Loomly AI","Kaiber","Podcastle","NVIDIA RTX Voice","AssemblyAI","Scale AI","Roboflow","Clarifai","Groq","Landbot","Gorgias AI","Karma Pro","Jinx Spark","Orbit Spark","Koral Pro","Terra Suite","Maven GPT","Apex Genius","Maven Intelligence","Hydra Suite","Vortex Forge","Lumina Lab","Iota Bot","Optic Engine","Vivid Suite","Sigma Vision","Karma Vision","Zenith Hub","Haven Lab","Ember AI","Cosmo Bot","Delta Genius","Unity Intelligence","Prism Studio","Nova Intelligence","Rhino Pro","Pylon Pro","Drift Genius","Prism Sage","Gaia Intelligence","Glyph Genius","Gaia GPT","Rhino Pilot","Cosmo Mind","Warp Suite","Helix Forge","Ember GPT","Ember Plus","Drift Engine","Prism Mind","Maven Sage","Lyric Vision","Onyx Vision","Drift Bot","Cosmo Pro","Nova Flow","Pulse Core","Vapor Genius","Nova Spark","Synth Intelligence","Lyric GPT","Storm GPT","Zenith Core","Yield Engine","Gaia Plus","Neon Sage","Arcane Mind","Sigma Studio","Nimbus Suite","Nexus Spark","Rhino Plus","Drift Suite","Lyric Mind","Orbit Intelligence","Lyric Pilot","Nexus GPT","Iris Core","Onyx Spark","Nexus Hub","Lunar Bot","Nodus Studio","Storm AI","Onyx Suite","Drift Pro","Ember Core","Titan Genius","Quill Vision","Yield Suite","Sigma Intelligence","Xenon Core","Sigma Pro","Rhino Intelligence","Explainpaper","Flowise","Devin","Clearscope","MarketMuse","Steve AI","Elai","Wisecut","Cleanvoice","SpeechBrain","Labelbox","Together AI","Fireworks AI","Weaviate","Voiceflow","Botpress","Pulse Intelligence","Haven Vision","Haven Suite","Blaze Sage","Quill AI","Boreal Suite","Aether Hub","Atlas GPT","Warp Plus","Jinx Sage","Cipher Sage","Jinx Plus","Zenith Bot","Vapor Plus","Karma Lab","Hydra Lab","Pylon Plus","Storm Mind","Quill Intelligence","Mural Genius","Lunar Plus","Zenith Suite","Xenon Mind","Zenith Forge","Arcane Sage","Arcane Hub","Unity Genius","Vivid Forge","Echo Suite","Iris Genius","Hydra GPT","Cipher AI","Optic Pilot","Glyph Forge","Quartz Genius","Neon Plus","Haven Engine","Glyph Intelligence","Yield Sage","Echo Forge","Aether Flow","Helix Engine","Arcane Bot","Prism Lab","Glyph AI","Arcane Spark","Delta GPT","Prism Genius","Warp Vision","Pulse Lab","Synth Pilot","Maven Vision","Raven Mind","Vortex AI","Iota Studio","Rhino Studio","Warp Spark","Vivid Flow","Ultra Studio","Maven Mind","Facet Intelligence","Ember Engine","Delta Lab","Flux Plus","Sigma Suite","Jinx Engine","Nimbus Sage","Iota Flow","Hydra Vision","Ultra Core","Iota GPT","Mural Hub","Maven Studio","Onyx Engine","Glyph Vision","Haven Forge","Quill Suite","Titan Pro","Storm Lab","Quartz Mind","Raven GPT","Terra Core","Pylon Bot","Haven Pilot","Quartz AI","Iris Studio","Prism Hub","Neon Pilot","Jinx Pro","Apex Pro","Vivid GPT","Cipher Lab","Glyph Hub","Iota Intelligence","Vortex Mind","Warp Mind","Pulse Pilot","Maven Plus","Terra Spark","Nimbus Lab","Nexus Studio","Vapor Suite","Prism Forge","Echo Hub","Hydra Plus","Ultra Forge","Axiom Pro","Jinx Lab","Nodus GPT","Karma Plus","Ultra Hub","Delta Pilot","Pulse Engine","Glyph Lab","Facet GPT","Orbit Pro","Synthex","SWE-agent","Anyscale","Modal","Chroma","Qdrant","Cipher Bot","Echo Pro","Raven Intelligence","Nexus Intelligence","Terra Pro","Maven Lab","Zenith GPT","Nodus AI","Zenith AI","Jinx Forge","Sigma Plus","Aether Plus","Xenon Lab","Neon Vision","Synth GPT","Boreal Mind","Cosmo Pilot","Boreal Forge","Drift Core","Iota Mind","Atlas Mind","Axiom Spark","Helix Plus","Titan Plus","Jinx Suite","Prism Spark","Maven Engine","Haven Plus","Ember Studio","Nova Core","Karma Bot","Karma Genius","Arcane Flow","Unity Forge","Arcane Lab","Facet Pilot","Neon Studio","Gaia Suite","Iris Suite","Xenon Forge","Raven Pilot","Blaze Pro","Aether Vision","Lunar Genius","Axiom Hub","Rhino Sage","Banana","Vapor Mind","Cipher Pilot","Rhino Genius","Titan Mind","Pulse GPT","Titan Bot","Atlas Hub","Unity Plus","Lyric Plus","Xenon Pro","Flux Bot","Facet Suite","Gaia Genius","Prism Vision","Ultra AI","Optic Intelligence","Sigma Engine","Facet Sage","Iota Core","Onyx Lab","Echo Vision","Blaze Hub","Storm Vision","Pulse Sage","Orbit Lab","Atlas Spark","Optic Genius","Nodus Bot","Facet Forge","Koral Intelligence","Prism Core","Xenon Spark","Haven Mind","Cosmo Studio","Apex GPT","Terra Bot","Boreal Intelligence","Helix Genius","Optic Studio","Pylon Suite","Helix Intelligence","Xenon Sage","Glyph Spark","Raven Studio","Vortex Genius","Koral Bot","Quill Flow","Cipher GPT","Quill GPT","Cipher Flow"],"cats":["Developer Tools","Marketing","Image Generation","Writing & Content","Audio & Voice","Education","Research & Search","Coding Assistant","Video Generation","Productivity","Finance AI","Automation","Customer Support","E-commerce AI","Legal AI","Healthcare AI","HR & Recruiting","Agentic AI","Cybersecurity AI","Conversational AI","Web Builder","Translation"],"pricing":["Free","Freemium","Paid","Pay-per-use","API/Paid"]};</script>
+<script>
+(function(){
+var P={bg:'#0a0d14',card:'#121828',line:'#1f2839',line2:'#2a3448',ink:'#e9edf5',muted:'#98a2b6',accent:'#e11d48',
+  navy:'#98a2b6',navy2:'#6f798c',crimson:'#e11d48',crimson2:'#f2648a',steel:'#4b5566',sand:'#7c8798',sage:'#5a6478',grid:'#1f2839'};
+var SERIES=['#98a2b6','#4b5566','#7c8798','#6f798c','#5a6478'];
+function fam(){return getComputedStyle(document.body).fontFamily;}
+var CFG={displayModeBar:false,responsive:true,displaylogo:false};
+function L(extra){
+  var b={paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',
+    font:{family:fam(),size:11.5,color:P.muted},
+    margin:{l:6,r:10,t:6,b:26},showlegend:false,hovermode:'closest',bargap:.42,bargroupgap:.06,
+    hoverlabel:{bgcolor:'#1a2133',bordercolor:'#2a3448',font:{color:'#e9edf5',family:fam(),size:11.5}},
+    xaxis:{showgrid:false,zeroline:false,showline:false,ticks:'',tickfont:{size:10.5,color:P.muted},automargin:true},
+    yaxis:{showgrid:true,gridcolor:P.grid,gridwidth:1,zeroline:false,showline:false,ticks:'',tickfont:{size:10.5,color:P.muted},automargin:true},
+    legend:{orientation:'h',x:0,y:1.16,font:{size:11,color:P.muted},bgcolor:'rgba(0,0,0,0)',itemsizing:'constant'}};
+  if(extra) for(var k in extra) b[k]=extra[k];
+  return b;
+}
+var F={
+  int:function(v){return Math.round(v).toLocaleString('en-US');},
+  d1:function(v){return v.toFixed(1);},
+  d2:function(v){return v.toFixed(2);},
+  d3:function(v){return v.toFixed(3);},
+  eur:function(v){return '€'+Math.round(v).toLocaleString('en-US');},
+  eurB:function(v){return '€'+(v/1e9).toFixed(1)+'B';},
+  usd:function(v){return '$'+v.toFixed(v<10?2:0);},
+  pct:function(v){return (v*100).toFixed(1)+'%';},
+  big:function(v){
+    if(v>=1e9)return (v/1e9).toFixed(v>=1e10?0:1)+'B';
+    if(v>=1e6)return (v/1e6).toFixed(v>=1e7?0:1)+'M';
+    if(v>=1e3)return (v/1e3).toFixed(0)+'k';
+    return String(Math.round(v));
+  }
+};
+function mean(a){if(!a.length)return 0;var s=0;for(var i=0;i<a.length;i++)s+=a[i];return s/a.length;}
+function median(a){if(!a.length)return 0;var b=a.slice().sort(function(x,y){return x-y;});var m=Math.floor(b.length/2);return b.length%2?b[m]:(b[m-1]+b[m])/2;}
+function sum(a){var s=0;for(var i=0;i<a.length;i++)s+=a[i];return s;}
+function corr(x,y){var n=x.length;if(n<3)return 0;var mx=mean(x),my=mean(y),sxy=0,sxx=0,syy=0;
+  for(var i=0;i<n;i++){var dx=x[i]-mx,dy=y[i]-my;sxy+=dx*dy;sxx+=dx*dx;syy+=dy*dy;}
+  return (sxx&&syy)?sxy/Math.sqrt(sxx*syy):0;}
+
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+
+function mount(cfg){
+  var all=cfg.rows, state={}, bar=document.getElementById('filters');
+  var resetBtn=el('button','reset','Reset filters');
+  cfg.filters.forEach(function(f){
+    state[f.key]= f.type==='chips' ? f.values[0].value : f.type==='sel' ? f.values[0].value : [f.min,f.max];
+  });
+
+  function chipRow(f){
+    var g=el('div','fgroup'); g.appendChild(el('span','flabel',f.label));
+    var box=el('div','chips');
+    f.values.forEach(function(v){
+      var b=el('button','chip',v.label!=null?v.label:String(v));
+      b.type='button'; b.setAttribute('aria-pressed',String(state[f.key]===v.value));
+      b.onclick=function(){ state[f.key]=v.value;
+        Array.prototype.forEach.call(box.children,function(c){c.setAttribute('aria-pressed','false');});
+        b.setAttribute('aria-pressed','true'); apply(); };
+      box.appendChild(b);
+    });
+    g.appendChild(box); return g;
+  }
+  function rangeRow(f){
+    var g=el('div','fgroup'); g.appendChild(el('span','flabel',f.label));
+    var wrapEl=el('div','dual'); var track=el('div','track'); var fill=el('div','fill');
+    var inMin=document.createElement('input'), inMax=document.createElement('input');
+    [inMin,inMax].forEach(function(i){i.type='range';i.min=f.min;i.max=f.max;i.step=f.step||1;});
+    var txt=el('div','rangetxt','');
+    function pos(v){return f.scale==='log'
+      ? (Math.log10(v)-Math.log10(f.min))/(Math.log10(f.max)-Math.log10(f.min))
+      : (v-f.min)/(f.max-f.min);}
+    function val(p){return f.scale==='log'
+      ? Math.pow(10,Math.log10(f.min)+p*(Math.log10(f.max)-Math.log10(f.min)))
+      : f.min+p*(f.max-f.min);}
+    if(f.scale==='log'){ inMin.min=0;inMin.max=1000;inMax.min=0;inMax.max=1000;inMin.step=1;inMax.step=1; }
+    function sync(from){
+      var lo=parseFloat(inMin.value), hi=parseFloat(inMax.value);
+      if(lo>hi){ if(from==='min'){lo=hi;inMin.value=lo;} else {hi=lo;inMax.value=hi;} }
+      var rv= f.scale==='log' ? [val(lo/1000),val(hi/1000)] : [lo,hi];
+      state[f.key]=rv;
+      var a=pos(rv[0])*100,b=pos(rv[1])*100;
+      fill.style.left=a+'%'; fill.style.width=Math.max(0,b-a)+'%';
+      txt.textContent=f.fmt(rv[0])+' – '+f.fmt(rv[1]);
+      apply();
+    }
+    if(f.scale==='log'){inMin.value=0;inMax.value=1000;} else {inMin.value=f.min;inMax.value=f.max;}
+    inMin.oninput=function(){sync('min');}; inMax.oninput=function(){sync('max');};
+    wrapEl.appendChild(track); wrapEl.appendChild(fill); wrapEl.appendChild(inMin); wrapEl.appendChild(inMax);
+    g.appendChild(wrapEl); g.appendChild(txt);
+    g._sync=sync; return g;
+  }
+  function selRow(f){
+    var g=el('div','fgroup'); g.appendChild(el('span','flabel',f.label));
+    var s=document.createElement('select'); s.className='sel';
+    f.values.forEach(function(v){var o=document.createElement('option');o.value=v.value;o.textContent=v.label!=null?v.label:String(v);s.appendChild(o);});
+    s.value=state[f.key];
+    s.onchange=function(){state[f.key]=s.value;apply();};
+    g.appendChild(s); g._sel=s; return g;
+  }
+  var nodes={};
+  cfg.filters.forEach(function(f){
+    var n= f.type==='chips'?chipRow(f): f.type==='range'?rangeRow(f): selRow(f);
+    nodes[f.key]=n; bar.appendChild(n);
+  });
+  bar.appendChild(resetBtn);
+
+  resetBtn.onclick=function(){
+    cfg.filters.forEach(function(f){
+      if(f.type==='chips'){state[f.key]=f.values[0].value;}
+      else if(f.type==='sel'){state[f.key]=f.values[0].value;nodes[f.key]._sel.value=f.values[0].value;}
+      else {state[f.key]=[f.min,f.max];
+        var ins=nodes[f.key].querySelectorAll('input[type=range]');
+        if(f.scale==='log'){ins[0].value=0;ins[1].value=1000;} else {ins[0].value=f.min;ins[1].value=f.max;}
+        nodes[f.key]._sync('min');}
+    });
+    cfg.filters.forEach(function(f,i){
+      if(f.type==='chips'){var box=bar.children[i];Array.prototype.forEach.call(box.querySelectorAll('.chip'),function(c,j){c.setAttribute('aria-pressed',String(j===0));});}
+    });
+    apply();
+  };
+
+  var lastWide=null;
+  function apply(){
+    function match(r,skip){
+      return cfg.filters.every(function(f){
+        if(f.key===skip)return true;
+        var v=state[f.key];
+        if(f.type==='chips'||f.type==='sel'){return v===f.values[0].value || String(f.get(r))===String(v);}
+        var n=f.get(r);
+        if(n==null||isNaN(n))return false;
+        return n>=v[0]-1e-9 && n<=v[1]+1e-9;
+      });
+    }
+    var rows=all.filter(function(r){return match(r,null);});
+    var ctx={rows:rows,all:all,state:state,P:P,F:F,mean:mean,median:median,sum:sum,corr:corr,L:L,CFG:CFG,
+      without:function(k){return all.filter(function(r){return match(r,k);});}};
+    document.querySelectorAll('[data-kpi]').forEach(function(node){
+      var k=cfg.kpis.filter(function(x){return x.key===node.getAttribute('data-kpi');})[0];
+      if(!k)return;
+      var v=k.calc(ctx);
+      node.querySelector('.kv').textContent = (rows.length===0||v==null) ? '—' : k.fmt(v);
+      if(node.querySelector('.ks')) node.querySelector('.ks').textContent = k.sub? k.sub(ctx) : '';
+    });
+    document.querySelectorAll('[data-count]').forEach(function(n){n.textContent=rows.length.toLocaleString('en-US');});
+    var wide=window.innerWidth>=820;
+    if(lastWide!==null && wide!==lastWide){ lastWide=wide; cfg.charts.forEach(function(c){ var e=document.getElementById(c.id); if(e&&e.data) Plotly.purge(e); }); }
+    lastWide=wide;
+    cfg.charts.forEach(function(c){
+      var e=document.getElementById(c.id); if(!e)return;
+      if(!rows.length){ Plotly.purge(e); e.innerHTML='<div class="empty">No rows match these filters.</div>'; return; }
+      if(e.querySelector('.empty')) e.innerHTML='';
+      var lay= c.layout? c.layout(ctx) : L();
+      lay.autosize=true; lay.height= e.clientHeight||250; lay.width= e.clientWidth||null;
+      if(lay.xaxis) lay.xaxis.automargin=true;
+      if(lay.yaxis) lay.yaxis.automargin=true;
+      Plotly.react(e, c.traces(ctx), lay, CFG);
+    });
+  }
+  var t; window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(apply,180);});
+  apply();
+  return {apply:apply,state:state};
+}
+window.DASH={mount:mount,P:P,SERIES:SERIES,L:L,F:F,mean:mean,median:median,sum:sum,corr:corr};
+})();
+
+</script>
+<script>
+(function(){
+var D=window.DATA, K=D.k, P=DASH.P;
+var rows=D.rows.map(function(a,idx){
+  var o={}; for(var i=0;i<K.length;i++) o[K[i]]=a[i];
+  o.name=D.names[idx]; o.cat=D.cats[o.c]; o.pricing=D.pricing[o.pm]; o.api=o.api===1?'Yes':'No';
+  return o;
+});
+function hexA(h,a){var n=parseInt(h.slice(1),16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
+function sumBy(rs,f){var s=0;for(var i=0;i<rs.length;i++)s+=f(rs[i]);return s;}
+function meanBy(rs,f){return rs.length?sumBy(rs,f)/rs.length:null;}
+function catAgg(ctx,mode){
+  var src=ctx.without('category'), sel=ctx.state.category;
+  var map={};
+  src.forEach(function(r){ (map[r.cat]=map[r.cat]||[]).push(r); });
+  var arr=D.cats.map(function(c){return {c:c,n:(map[c]||[]).length,tr:sumBy(map[c]||[],function(r){return r.tr;})};});
+  arr=arr.filter(function(d){return d.n>0;}).sort(function(a,b){return a.n-b.n;});
+  var key=mode==='tr'?'tr':'n', best=null;
+  arr.forEach(function(d){ if(best===null||d[key]>best[key]) best=d; });
+  arr.forEach(function(d){ d.col = sel===d.c ? P.accent : (sel==='All' ? (d.c===best.c?P.accent:'#4b5566') : hexA('#4b5566',0.4)); });
+  return arr;
+}
+var charts=[
+  {id:'c_cats',
+   traces:function(ctx){var a=catAgg(ctx,'n');
+     return [{type:'bar',orientation:'h',x:a.map(function(d){return d.n;}),y:a.map(function(d){return d.c;}),
+       marker:{color:a.map(function(d){return d.col;})},width:.68,
+       text:a.map(function(d){return String(d.n);}),textposition:'outside',textfont:{size:10,color:P.muted},cliponaxis:false,
+       hovertemplate:'%{y} · %{x} tools<extra></extra>'}];},
+   layout:function(ctx){var a=catAgg(ctx,'n'),mx=Math.max.apply(null,a.map(function(d){return d.n;}));
+     return DASH.L({margin:{l:10,r:30,t:6,b:22},
+       xaxis:{showgrid:false,zeroline:false,showticklabels:false,ticks:'',range:[0,mx*1.22]},
+       yaxis:{showgrid:false,zeroline:false,ticks:'',tickfont:{size:10.5,color:P.ink},automargin:true}});}},
+
+  {id:'c_traffic',
+   traces:function(ctx){var a=catAgg(ctx,'tr');
+     return [{type:'scatter',mode:'markers+text',x:a.map(function(d){return d.tr;}),y:a.map(function(d){return d.c;}),
+       marker:{size:9,color:a.map(function(d){return d.col;}),line:{width:0}},
+       text:a.map(function(d){return DASH.F.big(d.tr);}),textposition:'middle right',textfont:{size:10,color:P.muted},
+       cliponaxis:false,hovertemplate:'%{y} · %{x:,.0f} visits/month<extra></extra>'}];},
+   layout:function(ctx){return DASH.L({margin:{l:10,r:16,t:6,b:22},
+       xaxis:{type:'log',showgrid:false,zeroline:false,showticklabels:false,ticks:'',range:[4.45,10.05]},
+       yaxis:{showgrid:false,zeroline:false,ticks:'',tickfont:{size:10.5,color:P.ink},automargin:true}});}},
+
+  {id:'c_price',
+   traces:function(ctx){
+     var order=['Free','Freemium','Paid','Pay-per-use','API/Paid'];
+     var v=order.map(function(m){return ctx.rows.filter(function(r){return r.pricing===m;}).length;});
+     var mx=Math.max.apply(null,v);
+     return [{type:'bar',x:order,y:v,marker:{color:v.map(function(c){return c===mx&&mx>0?P.accent:'#4b5566';})},width:.55,
+       text:v.map(String),textposition:'outside',textfont:{size:10.5,color:P.muted},cliponaxis:false,
+       hovertemplate:'%{x} · %{y} tools<extra></extra>'}];
+   },
+   layout:function(ctx){return DASH.L({margin:{l:6,r:10,t:10,b:28},
+     xaxis:{showgrid:false,zeroline:false,ticks:'',tickfont:{size:10.5,color:P.ink}},
+     yaxis:{showgrid:true,gridcolor:P.grid,zeroline:false,ticks:'',tickfont:{size:10.5,color:P.muted}}});}},
+
+  {id:'c_api',
+   traces:function(ctx){
+     var w=ctx.rows.filter(function(r){return r.api==='Yes';}), n=ctx.rows.filter(function(r){return r.api==='No';});
+     var v=[meanBy(w,function(r){return r.pr;}), meanBy(n,function(r){return r.pr;})];
+     return [{type:'bar',x:['With an API','No API'],y:v,marker:{color:['#98a2b6','#4b5566']},width:.42,
+       text:v.map(function(x){return x==null?'—':'$'+x.toFixed(0);}),textposition:'outside',textfont:{size:11,color:P.ink},cliponaxis:false,
+       customdata:[w.length,n.length],
+       hovertemplate:'%{x} · mean $%{y:.2f} · %{customdata} tools<extra></extra>'}];
+   },
+   layout:function(ctx){return DASH.L({margin:{l:6,r:10,t:10,b:28},
+     xaxis:{showgrid:false,zeroline:false,ticks:'',tickfont:{size:11,color:P.ink}},
+     yaxis:{showgrid:true,gridcolor:P.grid,zeroline:false,ticks:'',tickfont:{size:10.5,color:P.muted},tickprefix:'$',range:[0,90]}});}},
+
+  {id:'c_top',
+   traces:function(ctx){
+     var t=ctx.rows.slice().sort(function(a,b){return a.tr-b.tr;}).slice(-10);
+     return [{type:'bar',orientation:'h',x:t.map(function(r){return r.tr;}),y:t.map(function(r){return r.name;}),
+       marker:{color:t.map(function(r,i){return i===t.length-1?P.accent:'#4b5566';})},width:.66,
+       text:t.map(function(r){return DASH.F.big(r.tr);}),textposition:'outside',textfont:{size:10,color:P.muted},cliponaxis:false,
+       hovertemplate:'%{y} · %{x:,.0f} visits/month<extra></extra>'}];
+   },
+   layout:function(ctx){var mx=0;ctx.rows.forEach(function(r){if(r.tr>mx)mx=r.tr;});
+     return DASH.L({margin:{l:10,r:52,t:6,b:22},
+       xaxis:{showgrid:false,zeroline:false,showticklabels:false,ticks:'',range:[0,mx*1.25||1]},
+       yaxis:{showgrid:false,zeroline:false,ticks:'',tickfont:{size:10.5,color:P.ink},automargin:true}});}}
+];
+DASH.mount({
+  rows:rows,
+  filters:[
+    {key:'category',label:'Category',type:'sel',values:[{value:'All',label:'All categories'}].concat(D.cats.map(function(c){return {value:c,label:c};})),get:function(r){return r.cat;}},
+    {key:'pricing',label:'Pricing model',type:'chips',values:[{value:'All',label:'All'},{value:'Free',label:'Free'},{value:'Freemium',label:'Freemium'},{value:'Paid',label:'Paid'},{value:'Pay-per-use',label:'Pay-per-use'},{value:'API/Paid',label:'API/Paid'}],get:function(r){return r.pricing;}},
+    {key:'traffic',label:'Monthly visits',type:'range',min:50000,max:1800000000,scale:'log',get:function(r){return r.tr;},fmt:function(v){return DASH.F.big(v)+'/mo';}}
+  ],
+  kpis:[
+    {key:'n',calc:function(c){return c.rows.length;},fmt:function(v){return v.toLocaleString('en-US');},sub:function(){return 'of 500 tools';}},
+    {key:'tr',calc:function(c){return sumBy(c.rows,function(r){return r.tr;});},fmt:function(v){return DASH.F.big(v)+'/mo';},sub:function(){return 'estimated visits';}},
+    {key:'pr',calc:function(c){return DASH.median(c.rows.map(function(r){return r.pr;}));},fmt:function(v){return '$'+v.toFixed(v<10?2:0);},sub:function(){return 'median starting price';}},
+    {key:'api',calc:function(c){return c.rows.length?c.rows.filter(function(r){return r.api==='Yes';}).length/c.rows.length:null;},fmt:function(v){return (v*100).toFixed(0)+'%';},sub:function(){return 'offer an API';}}
+  ],
+  charts:charts
+});
+})();
+
+</script>
+</body>
+</html>
