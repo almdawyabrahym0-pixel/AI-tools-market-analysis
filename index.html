@@ -56,7 +56,10 @@ h1{font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.01em;margin:0
 .chart h3{margin:0;font-size:15px;font-weight:600;letter-spacing:-.005em;color:var(--ink)}
 .chart .cap{margin:3px 0 10px;font-size:12px;color:var(--muted);line-height:1.45}
 .plot{width:100%;height:250px}
-.empty{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:13px;text-align:center;padding:0 10px}
+.plotwrap{position:relative}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--card);
+  border-radius:8px;color:var(--muted);font-size:13px;line-height:1.5;text-align:center;padding:0 18px}
+.empty[hidden]{display:none}
 .note{margin-top:18px;background:var(--card);border:1px solid var(--line);border-left:2px solid var(--accent);border-radius:10px;padding:15px 18px}
 .note h2{margin:0 0 7px;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--ink)}
 .note p{margin:0 0 9px;font-size:13px;color:var(--muted);max-width:88ch}
@@ -117,27 +120,42 @@ footer a{color:var(--muted)}
   <div class="chart ">
     <h3>Tools per category</h3>
     <p class="cap">Count of tools by primary category. Developer Tools leads at 58 of 500; Marketing is next at 35.</p>
-    <div class="plot" id="c_cats" style="height:520px"></div>
+    <div class="plotwrap">
+      <div class="plot" id="c_cats" style="height:520px"></div>
+      <div class="empty" id="c_cats-empty" hidden>No rows match these filters.</div>
+    </div>
   </div>
   <div class="chart ">
     <h3>Visits per category</h3>
     <p class="cap">Total estimated monthly visits, log scale. Five Conversational AI tools pull 2.8bn of 5.95bn: the biggest category by count is not the biggest by traffic.</p>
-    <div class="plot" id="c_traffic" style="height:520px"></div>
+    <div class="plotwrap">
+      <div class="plot" id="c_traffic" style="height:520px"></div>
+      <div class="empty" id="c_traffic-empty" hidden>No rows match these filters.</div>
+    </div>
   </div>
   <div class="chart ">
     <h3>Pricing model mix</h3>
     <p class="cap">Paid 252, Freemium 207, Free 24, Pay-per-use 16, API/Paid 1.</p>
-    <div class="plot" id="c_price"></div>
+    <div class="plotwrap">
+      <div class="plot" id="c_price"></div>
+      <div class="empty" id="c_price-empty" hidden>No rows match these filters.</div>
+    </div>
   </div>
   <div class="chart ">
     <h3>Starting price, with and without an API</h3>
     <p class="cap">Mean starting price is $65 with an API and $48 without; medians are $24 and $19. The means are pulled up by a few $500-1,000 tools and down by 71 free ones.</p>
-    <div class="plot" id="c_api"></div>
+    <div class="plotwrap">
+      <div class="plot" id="c_api"></div>
+      <div class="empty" id="c_api-empty" hidden>No rows match these filters.</div>
+    </div>
   </div>
   <div class="chart span2">
     <h3>Where the traffic actually goes</h3>
     <p class="cap">Top 10 tools by estimated monthly visits. ChatGPT alone is 30% of all traffic in the file.</p>
-    <div class="plot" id="c_top"></div>
+    <div class="plotwrap">
+      <div class="plot" id="c_top"></div>
+      <div class="empty" id="c_top-empty" hidden>No rows match these filters.</div>
+    </div>
   </div>
 </section>
 
@@ -206,14 +224,13 @@ function sum(a){var s=0;for(var i=0;i<a.length;i++)s+=a[i];return s;}
 function corr(x,y){var n=x.length;if(n<3)return 0;var mx=mean(x),my=mean(y),sxy=0,sxx=0,syy=0;
   for(var i=0;i<n;i++){var dx=x[i]-mx,dy=y[i]-my;sxy+=dx*dy;sxx+=dx*dx;syy+=dy*dy;}
   return (sxx&&syy)?sxy/Math.sqrt(sxx*syy):0;}
-
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
 
 function mount(cfg){
   var all=cfg.rows, state={}, bar=document.getElementById('filters');
   var resetBtn=el('button','reset','Reset filters');
   cfg.filters.forEach(function(f){
-    state[f.key]= f.type==='chips' ? f.values[0].value : f.type==='sel' ? f.values[0].value : [f.min,f.max];
+    state[f.key]= (f.type==='chips'||f.type==='sel') ? f.values[0].value : [f.min,f.max];
   });
 
   function chipRow(f){
@@ -227,7 +244,15 @@ function mount(cfg){
         b.setAttribute('aria-pressed','true'); apply(); };
       box.appendChild(b);
     });
-    g.appendChild(box); return g;
+    g.appendChild(box); g._box=box; return g;
+  }
+  function selRow(f){
+    var g=el('div','fgroup'); g.appendChild(el('span','flabel',f.label));
+    var s=document.createElement('select'); s.className='sel';
+    f.values.forEach(function(v){var o=document.createElement('option');o.value=v.value;o.textContent=v.label!=null?v.label:String(v);s.appendChild(o);});
+    s.value=state[f.key];
+    s.onchange=function(){state[f.key]=s.value;apply();};
+    g.appendChild(s); g._sel=s; return g;
   }
   function rangeRow(f){
     var g=el('div','fgroup'); g.appendChild(el('span','flabel',f.label));
@@ -241,30 +266,31 @@ function mount(cfg){
     function val(p){return f.scale==='log'
       ? Math.pow(10,Math.log10(f.min)+p*(Math.log10(f.max)-Math.log10(f.min)))
       : f.min+p*(f.max-f.min);}
-    if(f.scale==='log'){ inMin.min=0;inMin.max=1000;inMax.min=0;inMax.max=1000;inMin.step=1;inMax.step=1; }
+    if(f.scale==='log'){ inMin.min=0;inMin.max=1000;inMax.min=0;inMax.max=1000;inMin.step=1;inMax.step=1;
+      inMin.value=0;inMax.value=1000; } else { inMin.value=f.min;inMax.value=f.max; }
+    function readInputs(){
+      var lo=parseFloat(inMin.value), hi=parseFloat(inMax.value);
+      if(lo>hi){ if(this==='min'){lo=hi;inMin.value=lo;} else {hi=lo;inMax.value=hi;} }
+      return f.scale==='log' ? [val(lo/1000),val(hi/1000)] : [lo,hi];
+    }
+    function paint(){
+      var rv=readInputs.call(null);
+      var a=pos(rv[0])*100,b=pos(rv[1])*100;
+      fill.style.left=Math.min(a,b)+'%'; fill.style.width=Math.abs(b-a)+'%';
+      txt.textContent=f.fmt(rv[0])+' – '+f.fmt(rv[1]);
+    }
     function sync(from){
       var lo=parseFloat(inMin.value), hi=parseFloat(inMax.value);
       if(lo>hi){ if(from==='min'){lo=hi;inMin.value=lo;} else {hi=lo;inMax.value=hi;} }
-      var rv= f.scale==='log' ? [val(lo/1000),val(hi/1000)] : [lo,hi];
-      state[f.key]=rv;
-      var a=pos(rv[0])*100,b=pos(rv[1])*100;
-      fill.style.left=a+'%'; fill.style.width=Math.max(0,b-a)+'%';
-      txt.textContent=f.fmt(rv[0])+' – '+f.fmt(rv[1]);
-      apply();
+      state[f.key]= f.scale==='log' ? [val(lo/1000),val(hi/1000)] : [lo,hi];
+      paint(); apply();
     }
-    if(f.scale==='log'){inMin.value=0;inMax.value=1000;} else {inMin.value=f.min;inMax.value=f.max;}
     inMin.oninput=function(){sync('min');}; inMax.oninput=function(){sync('max');};
     wrapEl.appendChild(track); wrapEl.appendChild(fill); wrapEl.appendChild(inMin); wrapEl.appendChild(inMax);
     g.appendChild(wrapEl); g.appendChild(txt);
-    g._sync=sync; return g;
-  }
-  function selRow(f){
-    var g=el('div','fgroup'); g.appendChild(el('span','flabel',f.label));
-    var s=document.createElement('select'); s.className='sel';
-    f.values.forEach(function(v){var o=document.createElement('option');o.value=v.value;o.textContent=v.label!=null?v.label:String(v);s.appendChild(o);});
-    s.value=state[f.key];
-    s.onchange=function(){state[f.key]=s.value;apply();};
-    g.appendChild(s); g._sel=s; return g;
+    g._sync=sync; g._paint=paint;
+    paint();                       // readout is visible at first paint, before any drag
+    return g;
   }
   var nodes={};
   cfg.filters.forEach(function(f){
@@ -275,21 +301,25 @@ function mount(cfg){
 
   resetBtn.onclick=function(){
     cfg.filters.forEach(function(f){
-      if(f.type==='chips'){state[f.key]=f.values[0].value;}
-      else if(f.type==='sel'){state[f.key]=f.values[0].value;nodes[f.key]._sel.value=f.values[0].value;}
-      else {state[f.key]=[f.min,f.max];
+      if(f.type==='chips'){ state[f.key]=f.values[0].value;
+        var box=nodes[f.key]._box;
+        Array.prototype.forEach.call(box.children,function(c,i){c.setAttribute('aria-pressed',String(i===0));});
+      } else if(f.type==='sel'){ state[f.key]=f.values[0].value; nodes[f.key]._sel.value=f.values[0].value; }
+      else {
         var ins=nodes[f.key].querySelectorAll('input[type=range]');
         if(f.scale==='log'){ins[0].value=0;ins[1].value=1000;} else {ins[0].value=f.min;ins[1].value=f.max;}
-        nodes[f.key]._sync('min');}
-    });
-    cfg.filters.forEach(function(f,i){
-      if(f.type==='chips'){var box=bar.children[i];Array.prototype.forEach.call(box.querySelectorAll('.chip'),function(c,j){c.setAttribute('aria-pressed',String(j===0));});}
+        state[f.key]=[f.min,f.max]; nodes[f.key]._paint();
+      }
     });
     apply();
   };
 
-  var lastWide=null;
+  var rafId=null;
   function apply(){
+    if(rafId) return;
+    rafId=requestAnimationFrame(function(){ rafId=null; run(); });
+  }
+  function run(){
     function match(r,skip){
       return cfg.filters.every(function(f){
         if(f.key===skip)return true;
@@ -303,30 +333,42 @@ function mount(cfg){
     var rows=all.filter(function(r){return match(r,null);});
     var ctx={rows:rows,all:all,state:state,P:P,F:F,mean:mean,median:median,sum:sum,corr:corr,L:L,CFG:CFG,
       without:function(k){return all.filter(function(r){return match(r,k);});}};
-    document.querySelectorAll('[data-kpi]').forEach(function(node){
-      var k=cfg.kpis.filter(function(x){return x.key===node.getAttribute('data-kpi');})[0];
+
+    // ---- 1. compute every output first, so a failure commits nothing ----
+    var empty=rows.length===0, kpiOut=[], jobs=[];
+    Array.prototype.forEach.call(document.querySelectorAll('[data-kpi]'),function(node){
+      var key=node.getAttribute('data-kpi'), k=null;
+      for(var i=0;i<cfg.kpis.length;i++) if(cfg.kpis[i].key===key) k=cfg.kpis[i];
       if(!k)return;
-      var v=k.calc(ctx);
-      node.querySelector('.kv').textContent = (rows.length===0||v==null) ? '—' : k.fmt(v);
-      if(node.querySelector('.ks')) node.querySelector('.ks').textContent = k.sub? k.sub(ctx) : '';
+      var v=empty?null:k.calc(ctx);
+      kpiOut.push([node,(v==null?'—':k.fmt(v)),k.sub?k.sub(ctx):'']);
     });
-    document.querySelectorAll('[data-count]').forEach(function(n){n.textContent=rows.length.toLocaleString('en-US');});
-    var wide=window.innerWidth>=820;
-    if(lastWide!==null && wide!==lastWide){ lastWide=wide; cfg.charts.forEach(function(c){ var e=document.getElementById(c.id); if(e&&e.data) Plotly.purge(e); }); }
-    lastWide=wide;
+    var countTxt=rows.length.toLocaleString('en-US');
     cfg.charts.forEach(function(c){
       var e=document.getElementById(c.id); if(!e)return;
-      if(!rows.length){ Plotly.purge(e); e.innerHTML='<div class="empty">No rows match these filters.</div>'; return; }
-      if(e.querySelector('.empty')) e.innerHTML='';
-      var lay= c.layout? c.layout(ctx) : L();
-      lay.autosize=true; lay.height= e.clientHeight||250; lay.width= e.clientWidth||null;
+      var ov=document.getElementById(c.id+'-empty');
+      if(empty){ jobs.push({e:e,ov:ov,empty:true}); return; }
+      var lay=c.layout?c.layout(ctx):L();
+      jobs.push({e:e,ov:ov,empty:false,traces:c.traces(ctx),layout:lay});
+    });
+    // ---- 2. commit ----
+    kpiOut.forEach(function(o){
+      o[0].querySelector('.kv').textContent=o[1];
+      var s=o[0].querySelector('.ks'); if(s) s.textContent=o[2];
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-count]'),function(n){n.textContent=countTxt;});
+    jobs.forEach(function(j){
+      if(j.empty){ if(j.ov) j.ov.hidden=false; return; }
+      if(j.ov) j.ov.hidden=true;
+      var lay=j.layout;
+      lay.autosize=true; lay.height=j.e.clientHeight||250; lay.width=j.e.clientWidth||null;
       if(lay.xaxis) lay.xaxis.automargin=true;
       if(lay.yaxis) lay.yaxis.automargin=true;
-      Plotly.react(e, c.traces(ctx), lay, CFG);
+      Plotly.react(j.e,j.traces,lay,CFG);
     });
   }
   var t; window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(apply,180);});
-  apply();
+  run();
   return {apply:apply,state:state};
 }
 window.DASH={mount:mount,P:P,SERIES:SERIES,L:L,F:F,mean:mean,median:median,sum:sum,corr:corr};
