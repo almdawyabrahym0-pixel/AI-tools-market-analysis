@@ -1,30 +1,35 @@
-# AI Tools Market Analysis
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&duration=2600&pause=900&color=E11D48&center=true&vCenter=true&width=760&height=44&lines=AI+Tools+Market+Analysis" alt="AI Tools Market Analysis" />
+</p>
 
-A market study of the top 500 AI tools in 2026: pricing, ratings, traffic and technical capability, turned into a dashboard.
+<p align="center">
+  Pricing, ratings, API access and traffic across the top 500 AI tools of 2026, benchmarked by category.
+</p>
 
-## What the analysis answers
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-121828?style=for-the-badge&logo=python&logoColor=e11d48" alt="Python" />
+  <img src="https://img.shields.io/badge/SQL_Server-121828?style=for-the-badge&logo=microsoftsqlserver&logoColor=e11d48" alt="SQL Server" />
+  <img src="https://img.shields.io/badge/Excel-121828?style=for-the-badge&logo=microsoftexcel&logoColor=e11d48" alt="Excel" />
+  <a href="https://almdawyabrahym0-pixel.github.io/AI-tools-market-analysis/"><img src="https://img.shields.io/badge/Live_dashboard-e11d48?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live dashboard" /></a>
+</p>
 
-- Which categories are the most crowded, and where the competition is thinnest.
-- Whether API availability shows up in pricing.
-- Which tools hold a high user rating and high traffic at the same time.
-- What revenue potential looks like from user base and starting price.
+<p align="center">
+  <a href="https://almdawyabrahym0-pixel.github.io/AI-tools-market-analysis/"><img src="Dashboard/Screens/Dashboard_overview.png" alt="AI tools market dashboard: tools per category and visits per category" width="100%" /></a>
+</p>
 
-## How it was built
+### What it answers
 
-- **Python (Pandas)**: cleaning and shaping the dataset.
-- **SQL Server (T-SQL)**: category benchmarking, filtering and revenue modelling queries.
-- **Excel / Power BI**: the dashboard.
+- **Where the competition is thinnest.** Developer Tools is the most crowded category with 58 of the 500 tools, ahead of Marketing (35) and Image Generation (33).
+- **What the market charges.** The median starting price is $24 a month, with 252 tools on paid plans, 207 freemium, and the rest free or pay-per-use.
+- **Whether API access shows up in price.** 397 of the 500 tools ship an API, and the SQL compares average starting price for tools with and without one.
+- **Where the attention goes.** Estimated monthly traffic totals 5.95 billion visits, and five Conversational AI tools account for 2.82 billion of it.
 
-## Repository contents
+### How it was built
 
-| Path | What it is |
-| --- | --- |
-| `Data/top100_ai_tools_2026.csv` | The dataset of 500 tools: rank, category, pricing model, starting price, traffic, rating, API availability, release year |
-| `Data/top100_ai_tools_2026.xlsx` | The same dataset as a workbook |
-| `SQL/AI_tools_exploration.sql` | Exploratory queries: top tools by traffic, tools per category, oldest and newest tool in each category |
-| `SQL/AI_tools_category_analysis.sql` | Category and API statistics with the joins used for revenue modelling |
-| `Dashboard/AI_tools_dashboard.xlsx` | The dashboard workbook: Power Query steps, the model and the dashboard sheet |
+`Data/top100_ai_tools_2026.csv` holds the 500-tool dataset, shaped in pandas; `SQL/AI_tools_exploration.sql` covers top tools by traffic and tools per category, and `SQL/AI_tools_category_analysis.sql` adds category and API benchmarks, including average price by API availability; `Dashboard/AI_tools_dashboard.xlsx` holds the Power Query steps, the model and the dashboard sheet; `index.html` renders the web dashboard.
 
-## Author
-
-Ibrahim Al-Maadawi, data analyst.
+<p align="center">
+  <a href="https://github.com/almdawyabrahym0-pixel/AI-tools-market-analysis"><img src="https://img.shields.io/badge/Repository-121828?style=for-the-badge&logo=github&logoColor=white" alt="Repository" /></a>
+  <a href="https://almdawyabrahym0-pixel.github.io/AI-tools-market-analysis/"><img src="https://img.shields.io/badge/Live_dashboard-e11d48?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live dashboard" /></a>
+  <a href="https://almdawyabrahym0-pixel.github.io/Portfolio/"><img src="https://img.shields.io/badge/Portfolio-0a0d14?style=for-the-badge&logo=googlechrome&logoColor=e11d48" alt="Portfolio" /></a>
+</p>
