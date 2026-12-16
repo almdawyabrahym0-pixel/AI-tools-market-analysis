@@ -87,7 +87,7 @@ footer a{color:var(--muted)}
      Reusable: set the --brand* custom properties and swap the mark markup. */
   .chart,.kpi{border-color:var(--brand-edge);border-top:2px solid var(--brand-rule)}
   .chart:hover,.kpi:hover{border-color:var(--brand-edge-hover)}
-  .mark{font:700 9px/1 inherit;letter-spacing:.08em;color:var(--brand);opacity:.85;flex:none}
+  .mark{width:14px;height:14px;flex:none;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
   .chart h3{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .krow{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .krow>.k,.krow>.kl{flex:1 1 auto;min-width:0}
@@ -97,7 +97,7 @@ footer a{color:var(--muted)}
     border:1px solid var(--brand-line)}
   .brandmark{flex:none;display:flex;align-items:center;justify-content:center;
     width:54px;height:54px;border-radius:14px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.38)}
-  .brandmark svg{fill:var(--brand);width:29px;height:29px}
+  .brandmark svg{width:29px;height:29px;fill:none;stroke:var(--brand);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   .brandmark.typo{color:var(--brand);font-weight:700;font-size:15px;letter-spacing:.05em}
   .brandcopy{flex:1 1 420px;min-width:0}
   .brandhead h1{margin:0}
@@ -110,10 +110,12 @@ footer a{color:var(--muted)}
 </style>
 </head>
 <body>
+<!-- project mark: Lucide "bot" (ISC) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="brandmark" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol></svg>
 <div class="wrap">
 <!-- brand header card: title, description and the project mark -->
     <section class="brandhead">
-      <span class="brandmark typo" aria-hidden="true">AI</span>
+      <span class="brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" role="img"><use href="#brandmark"/></svg></span>
       <div class="brandcopy">
         <h1>AI tools market</h1>
         <p class="sub">500 tools: category, pricing model, starting price and estimated monthly traffic.</p>
@@ -125,22 +127,22 @@ footer a{color:var(--muted)}
 
 <section class="kpis" aria-label="Key figures">
   <div class="kpi" data-kpi="n">
-    <div class="krow"><p class="kl">Tools</p><span class="mark" aria-hidden="true">AI</span></div>
+    <div class="krow"><p class="kl">Tools</p><svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></div>
     <div class="kv">—</div>
     <div class="ks">of 500 in the file</div>
   </div>
   <div class="kpi" data-kpi="tr">
-    <div class="krow"><p class="kl">Monthly visits</p><span class="mark" aria-hidden="true">AI</span></div>
+    <div class="krow"><p class="kl">Monthly visits</p><svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></div>
     <div class="kv">—</div>
     <div class="ks">estimated total</div>
   </div>
   <div class="kpi" data-kpi="pr">
-    <div class="krow"><p class="kl">Median price</p><span class="mark" aria-hidden="true">AI</span></div>
+    <div class="krow"><p class="kl">Median price</p><svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></div>
     <div class="kv">—</div>
     <div class="ks">starting, per month</div>
   </div>
   <div class="kpi" data-kpi="api">
-    <div class="krow"><p class="kl">With an API</p><span class="mark" aria-hidden="true">AI</span></div>
+    <div class="krow"><p class="kl">With an API</p><svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></div>
     <div class="kv">—</div>
     <div class="ks">of tools shown</div>
   </div>
@@ -148,7 +150,7 @@ footer a{color:var(--muted)}
 
 <section class="charts" aria-label="Charts">
   <div class="chart ">
-    <h3>Tools per category<span class="mark" aria-hidden="true">AI</span></h3>
+    <h3>Tools per category<svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></h3>
     <p class="cap">Count of tools by primary category. Developer Tools leads at 58 of 500; Marketing is next at 35.</p>
     <div class="plotwrap">
       <div class="plot" id="c_cats" style="height:520px"></div>
@@ -156,7 +158,7 @@ footer a{color:var(--muted)}
     </div>
   </div>
   <div class="chart ">
-    <h3>Visits per category<span class="mark" aria-hidden="true">AI</span></h3>
+    <h3>Visits per category<svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></h3>
     <p class="cap">Total estimated monthly visits, log scale. Five Conversational AI tools pull 2.8bn of 5.95bn: the biggest category by count is not the biggest by traffic.</p>
     <div class="plotwrap">
       <div class="plot" id="c_traffic" style="height:520px"></div>
@@ -164,7 +166,7 @@ footer a{color:var(--muted)}
     </div>
   </div>
   <div class="chart ">
-    <h3>Pricing model mix<span class="mark" aria-hidden="true">AI</span></h3>
+    <h3>Pricing model mix<svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></h3>
     <p class="cap">Paid 252, Freemium 207, Free 24, Pay-per-use 16, API/Paid 1.</p>
     <div class="plotwrap">
       <div class="plot" id="c_price"></div>
@@ -172,7 +174,7 @@ footer a{color:var(--muted)}
     </div>
   </div>
   <div class="chart ">
-    <h3>Starting price, with and without an API<span class="mark" aria-hidden="true">AI</span></h3>
+    <h3>Starting price, with and without an API<svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></h3>
     <p class="cap">Mean starting price is $65 with an API and $48 without; medians are $24 and $19. The means are pulled up by a few $500-1,000 tools and down by 71 free ones.</p>
     <div class="plotwrap">
       <div class="plot" id="c_api"></div>
@@ -180,7 +182,7 @@ footer a{color:var(--muted)}
     </div>
   </div>
   <div class="chart span2">
-    <h3>Where the traffic actually goes<span class="mark" aria-hidden="true">AI</span></h3>
+    <h3>Where the traffic actually goes<svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></h3>
     <p class="cap">Top 10 tools by estimated monthly visits. ChatGPT alone is 30% of all traffic in the file.</p>
     <div class="plotwrap">
       <div class="plot" id="c_top"></div>
