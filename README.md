@@ -111,8 +111,7 @@ The full walkthrough, including the data step and the SQL Server load, is in
 - [`docs/RUNBOOK.md`](docs/RUNBOOK.md) - setup, data, pipeline, SQL load and dashboard rebuild.
 - [`docs/ARCHITECTURE.svg`](docs/ARCHITECTURE.svg) - the pipeline diagram used above.
 
-Run `python scripts/check_repo.py` to re-check the data and the documentation contract; the same script is
-ready as a GitHub Actions job in `scripts/ci/checks.yml`.
+Run `python scripts/check_repo.py` to re-check the data and the documentation contract in one command.
 
 <p align="center">
   <a href="https://github.com/almdawyabrahym0-pixel/AI-tools-market-analysis"><img src="https://img.shields.io/badge/Repository-121828?style=for-the-badge&logo=github&logoColor=white" alt="Repository" /></a>
