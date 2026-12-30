@@ -13,6 +13,40 @@
   <a href="https://almdawyabrahym0-pixel.github.io/AI-tools-market-analysis/"><img src="https://img.shields.io/badge/Live_dashboard-e11d48?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live dashboard" /></a>
 </p>
 
+## Architecture
+
+<p align="center">
+  <img src="docs/ARCHITECTURE.svg" alt="AI tools market architecture: one CSV of 500 tools, pandas shaping, SQL Server queries, Excel dashboard and static page" width="100%" />
+</p>
+
+The file is flat and complete, so the work is comparison: category crowding, price tiers, API access and where the attention goes. Two query files hold the SQL, one for exploration and one for category and API benchmarks, and the page and the workbook read the same aggregates.
+
+## Dashboard
+
+<p align="center">
+  <a href="https://almdawyabrahym0-pixel.github.io/AI-tools-market-analysis/"><img src="Dashboard/Screens/web_overview.png" alt="AI tools market dashboard, live page: tools and visits per category" width="100%" /></a>
+</p>
+<p align="center">
+  <img src="Dashboard/Screens/web_detail.png" alt="AI tools market dashboard, live page: pricing model mix, starting price with and without an API, traffic concentration" width="100%" />
+</p>
+<p align="center"><sub>Screenshots captured from the live page on 30 December 2026, 2400 px wide.</sub></p>
+
+## Running it from zero
+
+```bash
+pip install pandas openpyxl
+python -c "import pandas as pd; print(pd.read_csv('Data/top100_ai_tools_2026.csv').shape)"
+```
+
+The full walkthrough, including the data step and the SQL Server load, is in
+[`docs/RUNBOOK.md`](docs/RUNBOOK.md).
+
+## Documentation
+
+- [`docs/DATA_SOURCE.md`](docs/DATA_SOURCE.md) - where the data comes from, its period, size and licence.
+- [`docs/DATA_QUALITY_CHECKS.md`](docs/DATA_QUALITY_CHECKS.md) - every check run against the files, with its result.
+- [`docs/RUNBOOK.md`](docs/RUNBOOK.md) - setup, data, pipeline, SQL load and dashboard rebuild.
+
 <p align="center">
   <a href="https://almdawyabrahym0-pixel.github.io/AI-tools-market-analysis/"><img src="Dashboard/Screens/Dashboard_overview.png" alt="AI tools market dashboard: tools per category and visits per category" width="100%" /></a>
 </p>
