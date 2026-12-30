@@ -114,3 +114,6 @@ The full walkthrough, including the data step and the SQL Server load, is in
 - [`docs/DATA_QUALITY_CHECKS.md`](docs/DATA_QUALITY_CHECKS.md) - every check run against the files, with its result.
 - [`docs/RUNBOOK.md`](docs/RUNBOOK.md) - setup, data, pipeline, SQL load and dashboard rebuild.
 - [`docs/ARCHITECTURE.svg`](docs/ARCHITECTURE.svg) - the pipeline diagram used above.
+
+Run `python scripts/check_repo.py` to re-check the data and the documentation contract; the same script is
+ready as a GitHub Actions job in `scripts/ci/checks.yml`.
