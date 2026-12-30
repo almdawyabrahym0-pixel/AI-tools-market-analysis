@@ -74,11 +74,7 @@ Every check, with the method and what it does not cover, is in [`docs/DATA_QUALI
 
 `Data/top100_ai_tools_2026.csv` holds 500 tools with no missing values, but the repository does not record where the list came from or how each field was collected. Traffic and active users are estimates, as their column names say (`Monthly_Traffic_Est`, `Active_Users_Est`), and they are the only volume figures in the file, so the 5.95 billion visits measure estimated attention rather than measured traffic. `User_Rating` (3.8 to 4.8) and `Agentic_Capability_Score` arrive with the file without a stated scale or source, so they are reported as supplied and not treated as independent measurements. `Starting_Price_USD` is an entry price, and 71 tools carry a zero, so the median of $24 describes the cheapest paid tier rather than what a team would spend. The analysis describes the shape of this list, not the market as a whole.
 
-<p align="center">
-  <a href="https://github.com/almdawyabrahym0-pixel/AI-tools-market-analysis"><img src="https://img.shields.io/badge/Repository-121828?style=for-the-badge&logo=github&logoColor=white" alt="Repository" /></a>
-  <a href="https://almdawyabrahym0-pixel.github.io/AI-tools-market-analysis/"><img src="https://img.shields.io/badge/Live_dashboard-e11d48?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live dashboard" /></a>
-  <a href="https://almdawyabrahym0-pixel.github.io/Portfolio/"><img src="https://img.shields.io/badge/Portfolio-0a0d14?style=for-the-badge&logo=googlechrome&logoColor=e11d48" alt="Portfolio" /></a>
-</p>
+
 
 ## Dashboard
 
@@ -117,3 +113,9 @@ The full walkthrough, including the data step and the SQL Server load, is in
 
 Run `python scripts/check_repo.py` to re-check the data and the documentation contract; the same script is
 ready as a GitHub Actions job in `scripts/ci/checks.yml`.
+
+<p align="center">
+  <a href="https://github.com/almdawyabrahym0-pixel/AI-tools-market-analysis"><img src="https://img.shields.io/badge/Repository-121828?style=for-the-badge&logo=github&logoColor=white" alt="Repository" /></a>
+  <a href="https://almdawyabrahym0-pixel.github.io/AI-tools-market-analysis/"><img src="https://img.shields.io/badge/Live_dashboard-e11d48?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live dashboard" /></a>
+  <a href="https://almdawyabrahym0-pixel.github.io/Portfolio/"><img src="https://img.shields.io/badge/Portfolio-0a0d14?style=for-the-badge&logo=googlechrome&logoColor=e11d48" alt="Portfolio" /></a>
+</p>
