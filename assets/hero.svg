@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" role="img" aria-label="AI tools market dashboard banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a0d14"/>
+      <stop offset="55%" stop-color="#120a13"/>
+      <stop offset="100%" stop-color="#1a0a13"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0.85"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0 L0 0 0 40" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#e11d48" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+      .sans { font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+      .label { font: 500 12px ui-monospace, Menlo, Consolas, monospace; fill: #f43f5e; letter-spacing: 2.4px; }
+      .title { font: 700 40px Inter, Helvetica, Arial, sans-serif; fill: #f8fafc; letter-spacing: -0.6px; }
+      .sub { font: 400 15px Inter, Helvetica, Arial, sans-serif; fill: #94a3b8; }
+      .chip { font: 700 22px Inter, Helvetica, Arial, sans-serif; fill: #f8fafc; }
+      .chipl { font: 500 11px ui-monospace, Menlo, Consolas, monospace; fill: #94a3b8; letter-spacing: 1.1px; }
+      .lbl { font: 500 13px Inter, Helvetica, Arial, sans-serif; fill: #cbd5e1; }
+      .val { font: 700 12px ui-monospace, Menlo, Consolas, monospace; fill: #f8fafc; }
+      .ptitle { font: 600 12px ui-monospace, Menlo, Consolas, monospace; fill: #94a3b8; letter-spacing: 1.6px; }
+      .blink { animation: blink 2.6s ease-in-out infinite; }
+      .rise { animation: rise 900ms cubic-bezier(.2,.8,.2,1) both; }
+      .rise2 { animation: rise 900ms 120ms cubic-bezier(.2,.8,.2,1) both; }
+      .grow { animation: grow 1100ms 260ms cubic-bezier(.2,.8,.2,1) both; transform-origin: left center; }
+      @keyframes blink { 0%,100% { opacity: 1 } 50% { opacity: 0.25 } }
+      @keyframes rise { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: translateY(0) } }
+      @keyframes grow { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+      @media (prefers-reduced-motion: reduce) { .blink, .rise, .rise2, .grow { animation: none } }
+    </style>
+  </defs>
+
+  <rect width="1200" height="380" fill="url(#bg)"/>
+  <rect width="1200" height="380" fill="url(#grid)"/>
+  <circle cx="1010" cy="120" r="300" fill="url(#glow)"/>
+  <rect x="0.5" y="0.5" width="1199" height="379" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+
+  <g class="rise">
+    <text x="56" y="72" class="label">AI TOOLING · 500 PRODUCTS · 2026 SNAPSHOT</text>
+    <rect x="56" y="86" width="9" height="9" fill="#e11d48" class="blink"/>
+    <text x="76" y="96" class="mono" font-size="12" fill="#64748b">DATA/top100_ai_tools_2026.csv</text>
+  </g>
+
+  <g class="rise2">
+    <text x="56" y="150" class="title">The AI tools market,</text>
+    <text x="56" y="196" class="title">measured in 500 rows</text>
+    <text x="56" y="232" class="sub">Every number below comes from the one CSV in this repo:</text>
+    <text x="56" y="254" class="sub">traffic, pricing, ratings and capability scores, no outside sources.</text>
+  </g>
+
+  <g class="rise2">
+    <g><text x="56" y="308" class="chip">500</text><text x="56" y="328" class="chipl">TOOLS</text></g>
+    <g><text x="176" y="308" class="chip">22</text><text x="176" y="328" class="chipl">CATEGORIES</text></g>
+    <g><text x="336" y="308" class="chip">5.95B</text><text x="336" y="328" class="chipl">MONTHLY VISITS</text></g>
+    <g><text x="520" y="308" class="chip">47%</text><text x="520" y="328" class="chipl">IN 5 CHAT TOOLS</text></g>
+  </g>
+
+  <g class="rise2">
+    <rect x="712" y="66" width="432" height="252" rx="14" fill="#ffffff" fill-opacity="0.025" stroke="#ffffff" stroke-opacity="0.09"/>
+    <text x="742" y="98" class="ptitle">TOP 5 BY MONTHLY VISITS</text>
+    <g>
+      <text x="742" y="124" class="lbl">ChatGPT</text>
+      <rect x="886" y="112" width="196.0" height="13" rx="3" fill="url(#bar)"/>
+      <text x="1090.0" y="124" class="val">1.8B</text>
+    </g>
+    <g>
+      <text x="742" y="162" class="lbl">Gemini</text>
+      <rect x="886" y="150" width="54.4" height="13" rx="3" fill="url(#bar)"/>
+      <text x="948.4" y="162" class="val">500M</text>
+    </g>
+    <g>
+      <text x="742" y="200" class="lbl">Canva AI</text>
+      <rect x="886" y="188" width="54.4" height="13" rx="3" fill="url(#bar)"/>
+      <text x="948.4" y="200" class="val">500M</text>
+    </g>
+    <g>
+      <text x="742" y="238" class="lbl">Character.AI</text>
+      <rect x="886" y="226" width="32.7" height="13" rx="3" fill="url(#bar)"/>
+      <text x="926.7" y="238" class="val">300M</text>
+    </g>
+    <g>
+      <text x="742" y="276" class="lbl">Claude</text>
+      <rect x="886" y="264" width="21.8" height="13" rx="3" fill="url(#bar)"/>
+      <text x="915.8" y="276" class="val">200M</text>
+    </g>
+    <text x="742" y="300" class="mono" font-size="11" fill="#64748b">top 5 = 3.30B of 5.95B visits (55%)</text>
+  </g>
+</svg>
