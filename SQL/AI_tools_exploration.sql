@@ -39,15 +39,19 @@ GROUP BY API_Available;
 SELECT Tool_Name, User_Rating, Starting_Price_USD
 FROM ai_tools
 WHERE User_Rating > 4.5 AND Starting_Price_USD < 20;
----إيه هي الأدوات اللي سعرها مجانية تماماً وعدد الزيارات عالي 
+---إيه هي الأدوات المجانية اللي عدد زياراتها عالي
+---الفلتر كان ناقص: من غير شرط الزيارات الاستعلام بيرجّع كل أداة مجانية (71 أداة)
 SELECT Tool_Name, Starting_Price_USD, Monthly_Traffic_Est
 FROM ai_tools
 WHERE Starting_Price_USD = 0
-ORDER BY Starting_Price_USD ASC;
----إيه هو إجمالي الدخل
-SELECT Tool_Name, (Starting_Price_USD * Active_Users_Est) AS Potential_Revenue_USD
+  AND Monthly_Traffic_Est >= 10000000
+ORDER BY Monthly_Traffic_Est DESC;
+---أقصى إيراد شهري ممكن لو كل مستخدم نشط دفع سعر البداية
+---ده سقف نظري، مش إيراد فعلي: السعر شهري والمستخدمين تقدير، ومش كلهم بيدفعوا
+SELECT Tool_Name, Starting_Price_USD, Active_Users_Est,
+       (Starting_Price_USD * Active_Users_Est) AS Max_Monthly_Revenue_If_All_Paid_USD
 FROM ai_tools
-ORDER BY Potential_Revenue_USD DESC;
+ORDER BY Max_Monthly_Revenue_If_All_Paid_USD DESC;
 ---مقارنة الأسعار بين الفئات المختلفةالعلي والاقل والمتوسط
 SELECT Primary_Category, 
        MIN(Starting_Price_USD) AS Min_Price, 
